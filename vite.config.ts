@@ -17,7 +17,7 @@ function figmaAssetResolver() {
 }
 
 export default defineConfig({
-  // Served from https://lesley-spec.github.io/Datalab-AI/ on GitHub Pages
+  // Served from https://lesley-spec.github.io/one-program-1/ on GitHub Pages
   base: '/Datalab-AI/',
   plugins: [
     figmaAssetResolver(),
