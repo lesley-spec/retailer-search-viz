@@ -1,0 +1,8 @@
+node_modules
+.DS_Store
+.brand-prototype-dev.log
+.brand-prototype-dev.pid
+.figma
+.datalab-ai-publish
+*.local
+dist/
