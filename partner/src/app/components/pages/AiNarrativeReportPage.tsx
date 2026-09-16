@@ -368,7 +368,17 @@ export function AiNarrativeReportPage() {
                   className="bg-card p-[14px]"
                   style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}
                 >
-                  <div className="font-['Sarabun',sans-serif] text-muted-foreground" style={{ fontSize: 12 }}>
+                  <div
+                    style={{
+                      color: "var(--color-text-text-default, #E4E5E8)",
+                      fontFeatureSettings: "'liga' off, 'clig' off",
+                      fontFamily: "var(--typography-font-family-font-family, Sarabun)",
+                      fontSize: "var(--typography-font-size-secondary-field-label, 14px)",
+                      fontStyle: "normal",
+                      fontWeight: 600,
+                      lineHeight: "var(--typography-line-height-secondary-field-label, 18px)",
+                    }}
+                  >
                     {k.label}
                   </div>
                   <div
@@ -1105,7 +1115,18 @@ function ChartCard({
       className={`bg-card p-[14px] ${className}`}
       style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}
     >
-      <div className="font-['Sarabun',sans-serif] text-muted-foreground mb-[10px]" style={{ fontSize: 12 }}>
+      <div
+        className="mb-[10px]"
+        style={{
+          color: "var(--color-text-text-default, #E4E5E8)",
+          fontFeatureSettings: "'liga' off, 'clig' off",
+          fontFamily: "var(--typography-font-family-font-family, Sarabun)",
+          fontSize: "var(--typography-font-size-secondary-field-label, 14px)",
+          fontStyle: "normal",
+          fontWeight: 600,
+          lineHeight: "var(--typography-line-height-secondary-field-label, 18px)",
+        }}
+      >
         {label}
       </div>
       {children}
