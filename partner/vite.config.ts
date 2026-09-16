@@ -17,6 +17,8 @@ function figmaAssetResolver() {
 }
 
 export default defineConfig({
+  // Local: /. Pages: /Datalab-AI/partner/ (set VITE_BASE in deploy)
+  base: process.env.VITE_BASE || '/',
   plugins: [
     figmaAssetResolver(),
     // The React and Tailwind plugins are both required for Make, even if

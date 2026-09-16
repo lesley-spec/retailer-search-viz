@@ -1,11 +1,16 @@
+# Partner UI — Brand Dashboard
 
-  # Partner UI — impact.com (Copy)
+Source design: https://www.figma.com/design/jsQedgqU0QkgXQEsMFEyOE/Partner-UI-%E2%80%94-impact.com--Copy-
 
-  This is a code bundle for Partner UI — impact.com (Copy). The original project is available at https://www.figma.com/design/jsQedgqU0QkgXQEsMFEyOE/Partner-UI-%E2%80%94-impact.com--Copy-.
+## Local
 
-  ## Running the code
+```bash
+npm i
+npm run dev
+```
 
-  Run `npm i` to install the dependencies.
+Open http://localhost:5174/#/reports/brand-dashboard
 
-  Run `npm run dev` to start the development server.
-  
+## GitHub Pages
+
+https://lesley-spec.github.io/Datalab-AI/partner/#/reports/brand-dashboard

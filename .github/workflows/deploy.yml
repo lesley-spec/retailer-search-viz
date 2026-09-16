@@ -30,8 +30,18 @@ jobs:
       - name: Install dependencies
         run: npm ci || npm install
 
-      - name: Build
+      - name: Build Brand app
         run: npm run build
+
+      - name: Build Partner app into dist/partner
+        run: |
+          cd partner
+          npm ci || npm install
+          VITE_BASE=/Datalab-AI/partner/ npm run build
+          mkdir -p ../dist/partner
+          cp -R dist/. ../dist/partner/
+          # Keep client routes working if someone hits a nested path under /partner/
+          cp ../dist/partner/index.html ../dist/partner/404.html
 
       - name: Add SPA 404 fallback
         run: cp dist/index.html dist/404.html
