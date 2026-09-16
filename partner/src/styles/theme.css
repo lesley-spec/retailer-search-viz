@@ -1,0 +1,953 @@
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Typography - Preserved from existing theme */
+  --font-size: 16px;
+  --font-family: 'Sarabun', sans-serif;
+  --font-family-code: 'Roboto Mono', monospace;
+
+  --text-4xl: 2.5rem;
+  --text-xl: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-base: 0.875rem;
+  --text-sm: 0.75rem;
+  --font-weight-medium: 600;
+  --font-weight-normal: 400;
+
+  /* Design Tokens from Figma - Light Mode */
+  --color-ai-background-ai-green: rgba(227, 248, 242, 1);
+  --color-ai-background-ai-purple: rgba(235, 235, 250, 1);
+  --color-ai-dropshadow-green: rgba(6, 209, 163, 0.15000000596046448);
+  --color-ai-dropshadow-purple: rgba(98, 93, 245, 0.15000000596046448);
+  --color-ai-gradient-green: rgba(6, 209, 163, 1);
+  --color-ai-gradient-purple: rgba(98, 93, 245, 1);
+  --color-ai-icon-ai-default: rgba(98, 93, 245, 1);
+  --color-ai-icon-ai-subdued: rgba(117, 117, 117, 1);
+  --color-ai-text-ai-default: rgba(98, 93, 245, 1);
+  --color-background-background-default: rgba(255, 255, 255, 1);
+  --color-background-background-dimmed: rgba(240, 241, 243, 1);
+  --color-background-background-disabled: rgba(240, 241, 243, 1);
+  --color-background-background-hover: rgba(237, 241, 249, 1);
+  --color-background-background-invert: rgba(37, 40, 47, 1);
+  --color-background-background-on-surface: rgba(255, 255, 255, 1);
+  --color-background-background-overlay: rgba(0, 0, 0, 0.20000000298023224);
+  --color-background-background-subdued: rgba(249, 251, 255, 1);
+  --color-background-social-background-bestbuy: rgba(0, 70, 190, 1);
+  --color-background-social-background-facebook: rgba(24, 119, 242, 1);
+  --color-background-social-background-line: rgba(6, 199, 85, 1);
+  --color-background-social-background-linkedin: rgba(40, 103, 178, 1);
+  --color-background-social-background-pinterest: rgba(240, 0, 42, 1);
+  --color-background-social-background-snapchat: rgba(255, 252, 0, 1);
+  --color-background-social-background-tiktok: rgba(0, 0, 0, 1);
+  --color-background-social-background-twitch: rgba(100, 65, 164, 1);
+  --color-background-social-background-wechat: rgba(123, 179, 46, 1);
+  --color-background-social-background-whatsapp: rgba(37, 211, 102, 1);
+  --color-background-social-background-x: rgba(0, 0, 0, 1);
+  --color-background-social-background-youtube: rgba(245, 28, 13, 1);
+  --color-border-border-active: rgba(29, 102, 222, 1);
+  --color-border-border-default: rgba(224, 233, 240, 1);
+  --color-border-border-hover: rgba(37, 40, 47, 1);
+  --color-border-border-interactive: rgba(138, 149, 157, 1);
+  --color-border-border-subdued: rgba(224, 233, 240, 1);
+  --color-brand-brand-gray: rgba(169, 180, 189, 1);
+  --color-brand-brand-neutral: rgba(0, 0, 0, 1);
+  --color-brand-brand-red: rgba(245, 51, 63, 1);
+  --color-calendar-calendar-day-compare-background-hover: rgba(240, 241, 243, 1);
+  --color-calendar-calendar-day-compare-background-selected: rgba(37, 40, 47, 1);
+  --color-critical-background-critical: rgba(254, 216, 227, 1);
+  --color-critical-background-critical-subdued: rgba(254, 216, 227, 1);
+  --color-critical-border-critical: rgba(191, 16, 68, 1);
+  --color-critical-icon-critical: rgba(191, 16, 68, 1);
+  --color-critical-text-critical: rgba(191, 16, 68, 1);
+  --color-critical-text-critical-subdued: rgba(85, 13, 30, 1);
+  --color-danger-button-danger-background-default: rgba(191, 16, 68, 1);
+  --color-danger-button-danger-background-disabled: rgba(254, 216, 227, 1);
+  --color-danger-button-danger-background-hover: rgba(172, 10, 48, 1);
+  --color-danger-button-text-on-danger-default: rgba(255, 255, 255, 1);
+  --color-danger-button-text-on-danger-disabled: rgba(214, 146, 167, 1);
+  --color-decorative-blue-decorative-background: rgba(230, 243, 255, 1);
+  --color-decorative-blue-decorative-border: rgba(29, 102, 222, 1);
+  --color-decorative-blue-decorative-icon: rgba(29, 102, 222, 1);
+  --color-decorative-blue-decorative-text: rgba(29, 102, 222, 1);
+  --color-decorative-blue-decorative-text-subdued: rgba(23, 50, 93, 1);
+  --color-decorative-cool-gradient-color-1: rgba(35, 120, 206, 1);
+  --color-decorative-cool-gradient-color-2: rgba(215, 49, 132, 1);
+  --color-decorative-orange-decorative-background: rgba(255, 214, 164, 1);
+  --color-decorative-orange-decorative-border: rgba(245, 106, 15, 1);
+  --color-decorative-orange-decorative-icon: rgba(245, 106, 15, 1);
+  --color-decorative-orange-decorative-text: rgba(89, 53, 27, 1);
+  --color-decorative-red-decorative: rgba(191, 16, 68, 1);
+  --color-decorative-warm-gradient-color-1: rgba(247, 115, 0, 1);
+  --color-decorative-warm-gradient-color-2: rgba(235, 9, 135, 1);
+  --color-dropshadow-default: rgba(255, 255, 255, 0);
+  --color-filter-filter-background-active: rgba(214, 235, 255, 1);
+  --color-filter-filter-background-default: rgba(240, 241, 243, 1);
+  --color-filter-filter-background-disabled: rgba(240, 241, 243, 1);
+  --color-filter-filter-background-hover: rgba(228, 229, 232, 1);
+  --color-filter-filter-border-active: rgba(214, 235, 255, 1);
+  --color-filter-filter-border-active-hover: rgba(228, 229, 232, 1);
+  --color-filter-filter-border-default: rgba(240, 241, 243, 1);
+  --color-filter-filter-border-disabled: rgba(240, 241, 243, 1);
+  --color-filter-filter-border-hover: rgba(228, 229, 232, 1);
+  --color-filter-filter-text-active: rgba(19, 78, 211, 1);
+  --color-filter-filter-text-default: rgba(37, 40, 47, 1);
+  --color-filter-filter-text-disabled: rgba(167, 167, 167, 1);
+  --color-icon-icon-active: rgba(29, 102, 222, 1);
+  --color-icon-icon-default: rgba(37, 40, 47, 1);
+  --color-icon-icon-disabled: rgba(167, 167, 167, 1);
+  --color-icon-icon-invert: rgba(255, 255, 255, 1);
+  --color-icon-icon-invert-disabled: rgba(255, 255, 255, 1);
+  --color-icon-icon-subdued: rgba(96, 102, 114, 1);
+  --color-loading-skeleton: rgba(237, 241, 249, 1);
+  --color-navigation-nav-account-switcher-background-default: rgba(255, 255, 255, 1);
+  --color-navigation-nav-account-switcher-background-hover: rgba(237, 241, 249, 1);
+  --color-navigation-nav-account-switcher-background-selected: rgba(237, 241, 249, 1);
+  --color-navigation-nav-border-default: rgba(255, 255, 255, 0);
+  --color-navigation-nav-brand-icon-background-default: rgba(255, 255, 255, 1);
+  --color-navigation-nav-icon-active: rgba(29, 102, 222, 1);
+  --color-navigation-nav-icon-default: rgba(37, 40, 47, 1);
+  --color-navigation-nav-text-active: rgba(29, 102, 222, 1);
+  --color-navigation-nav-text-default: rgba(37, 40, 47, 1);
+  --color-navigation-nav-text-disabled: rgba(167, 167, 167, 1);
+  --color-navigation-nav-text-subdued: rgba(96, 102, 114, 1);
+  --color-navigation-navigation-partner-top-nav-partner-tab-active: rgba(29, 102, 222, 1);
+  --color-navigation-navigation-partner-top-nav-partner-tab-hover: rgba(216, 226, 236, 1);
+  --color-navigation-navigation-partner-v2-nav-partner-background-default: rgba(255, 255, 255, 1);
+  --color-navigation-navigation-partner-v2-nav-partner-icon-background-default: rgba(255, 255, 255, 1);
+  --color-navigation-navigation-partner-v2-nav-partner-icon-background-hover: rgba(242, 243, 244, 1);
+  --color-navigation-navigation-partner-v2-nav-partner-switcher-background-hover: rgba(242, 243, 244, 1);
+  --color-navigation-navigation-partner-v2-nav-partner-switcher-background-selected: rgba(234, 235, 237, 1);
+  --color-navigation-navigation-partner-v2-nav-partner-text-active: rgba(45, 62, 80, 1);
+  --color-navigation-navigation-partner-v2-nav-partner-text-subdued: rgba(108, 119, 132, 1);
+  --color-navigation-secondary-side-nav-background-active: rgba(214, 235, 255, 1);
+  --color-navigation-secondary-side-nav-background-hover: rgba(237, 241, 249, 1);
+  --color-navigation-side-nav-background-active: rgba(214, 235, 255, 1);
+  --color-navigation-side-nav-background-default: rgba(237, 241, 249, 1);
+  --color-navigation-side-nav-background-hover: rgba(216, 226, 236, 1);
+  --color-navigation-side-nav-background-subdued: rgba(249, 251, 255, 1);
+  --color-navigation-top-nav-background-default: rgba(237, 241, 249, 1);
+  --color-navigation-top-nav-background-hover: rgba(216, 226, 236, 1);
+  --color-primary-button-primary-background-default: rgba(29, 102, 222, 1);
+  --color-primary-button-primary-background-disabled: rgba(210, 224, 248, 1);
+  --color-primary-button-primary-background-hover: rgba(19, 78, 211, 1);
+  --color-primary-button-text-on-primary-default: rgba(255, 255, 255, 1);
+  --color-primary-button-text-on-primary-disabled: rgba(160, 180, 216, 1);
+  --color-reporting-primary: rgba(29, 102, 222, 1);
+  --color-reporting-secondary: rgba(215, 49, 132, 1);
+  --color-reporting-tertiary: rgba(236, 180, 26, 1);
+  --color-secondary-button-secondary-background-default: rgba(240, 241, 243, 1);
+  --color-secondary-button-secondary-background-disabled: rgba(240, 241, 243, 1);
+  --color-secondary-button-secondary-background-hover: rgba(228, 229, 232, 1);
+  --color-secondary-button-secondary-border-default: rgba(240, 241, 243, 1);
+  --color-secondary-button-secondary-border-disabled: rgba(240, 241, 243, 1);
+  --color-secondary-button-secondary-border-hover: rgba(228, 229, 232, 1);
+  --color-secondary-button-text-on-secondary-default: rgba(37, 40, 47, 1);
+  --color-secondary-button-text-on-secondary-disabled: rgba(167, 167, 167, 1);
+  --color-secondary-button-text-on-secondary-hover: rgba(37, 40, 47, 1);
+  --color-success-background-success: rgba(182, 255, 201, 1);
+  --color-success-border-success: rgba(32, 188, 71, 1);
+  --color-success-icon-success: rgba(32, 188, 71, 1);
+  --color-success-text-success: rgba(39, 81, 67, 1);
+  --color-tab-tab-background-active: rgba(255, 255, 255, 1);
+  --color-tab-tab-background-default: rgba(240, 241, 243, 1);
+  --color-tab-tab-background-hover: rgba(228, 229, 232, 1);
+  --color-tertiary-button-tertiary-background-default: rgba(255, 255, 255, 0);
+  --color-tertiary-button-tertiary-background-disabled: rgba(255, 255, 255, 0);
+  --color-tertiary-button-tertiary-background-hover: rgba(228, 229, 232, 1);
+  --color-tertiary-button-text-on-tertiary-default: rgba(37, 40, 47, 1);
+  --color-tertiary-button-text-on-tertiary-disabled: rgba(167, 167, 167, 1);
+  --color-text-text-default: rgba(37, 40, 47, 1);
+  --color-text-text-disabled: rgba(167, 167, 167, 1);
+  --color-text-text-interactive: rgba(29, 102, 222, 1);
+  --color-text-text-invert: rgba(255, 255, 255, 1);
+  --color-text-text-placeholder: rgba(167, 167, 167, 1);
+  --color-text-text-subdued: rgba(96, 102, 114, 1);
+  --color-warning-background-warning: rgba(255, 242, 207, 1);
+  --color-warning-border-warning: rgba(236, 180, 26, 1);
+  --color-warning-icon-warning: rgba(236, 180, 26, 1);
+  --color-warning-text-warning: rgba(101, 85, 33, 1);
+  --grid-brand-collapsed-1-column: 86px;
+  --grid-brand-expanded-1-column: 66px;
+  --grid-checklist-1-column: 58px;
+  --grid-mobile-1-column: 69px;
+  --grid-partner-1-column: 92px;
+  --grid-tablet-1-column: 67px;
+  --show-dark-mode-component: 0px;
+  --show-light-mode-component: 1px;
+  --show-v2-component: 0px;
+  --show-vnext-component: 1px;
+  --space-gap-gap-default: 8px;
+  --space-gap-gap-large: 16px;
+  --space-gap-gap-nav: 4px;
+  --space-gap-gap-small: 4px;
+  --space-gap-page-section-gap-default: 24px;
+  --space-height-badge-height: 24px;
+  --space-height-button-height-default: 40px;
+  --space-height-button-height-large: 48px;
+  --space-height-button-height-small: 32px;
+  --space-height-icon-height-default: 16px;
+  --space-height-icon-height-large: 24px;
+  --space-height-icon-height-small: 12px;
+  --space-height-icon-height-xlarge: 32px;
+  --space-height-input-height-default: 40px;
+  --space-height-input-height-small: 32px;
+  --space-height-label-height-default: 32px;
+  --space-height-label-height-small: 24px;
+  --space-height-nav-child-item-height: 32px;
+  --space-height-nav-primary-item-height: 40px;
+  --space-height-select-item-height: 40px;
+  --space-padding-alert-banner-padding-leftright-large: 16px;
+  --space-padding-alert-banner-padding-leftright-small: 8px;
+  --space-padding-alert-banner-padding-topbottom-large: 16px;
+  --space-padding-alert-banner-padding-topbottom-small: 8px;
+  --space-padding-badge-padding-leftright: 12px;
+  --space-padding-button-padding-leftright-default: 16px;
+  --space-padding-button-padding-leftright-large: 24px;
+  --space-padding-card-padding: 16px;
+  --space-padding-dropdown-icon-alignment-padding: 3px;
+  --space-padding-input-padding-leftright: 12px;
+  --space-padding-input-padding-leftright-small: 4px;
+  --space-padding-label-padding-leftright: 16px;
+  --space-padding-menu-padding-leftright: 0px;
+  --space-padding-menu-padding-topbottom: 0px;
+  --space-padding-nav-item-padding-right: 8px;
+  --space-padding-nav-item-primary-padding-left: 16px;
+  --space-padding-nav-item-secondary-padding-left: 32px;
+  --space-padding-nav-item-tertiary-padding-left: 48px;
+  --space-padding-nav-padding-leftright: 12px;
+  --space-padding-nav-padding-topbottom: 12px;
+  --space-padding-select-item-padding-left-child: 32px;
+  --space-padding-select-item-padding-leftright-default: 16px;
+  --space-padding-select-item-padding-topbottom: 8px;
+  --space-padding-selector-padding-default: 16px;
+  --space-padding-selector-padding-small: 8px;
+  --space-padding-tab-padding-leftright: 24px;
+  --space-padding-tab-padding-topbottom: 4px;
+  --space-padding-table-cell-padding-leftright-default: 8px;
+  --space-padding-table-cell-padding-leftright-large: 16px;
+  --space-padding-table-cell-padding-topbottom: 16px;
+  --space-padding-table-heading-padding-topbottom: 8px;
+  --space-radius-alert-banner-radius: 8px;
+  --space-radius-avatar-radius: 9999px;
+  --space-radius-avatar-square-radius: 8px;
+  --space-radius-badge-radius: 9999px;
+  --space-radius-button-focus-border-radius: 9999px;
+  --space-radius-button-radius: 9999px;
+  --space-radius-card-radius: 8px;
+  --space-radius-checkbox-radius: 3px;
+  --space-radius-input-focus-border-radius: 10px;
+  --space-radius-input-radius: 8px;
+  --space-radius-label-radius: 9999px;
+  --space-radius-menu-radius: 8px;
+  --space-radius-page-radius: 16px;
+  --space-radius-pill-radius: 9999px;
+  --space-radius-select-item-radius: 0px;
+  --space-radius-selector-condensed-radius: 9999px;
+  --space-radius-selector-icon-radius: 3px;
+  --space-radius-selector-radius: 8px;
+  --space-radius-social-icons-radius: 9999px;
+  --space-radius-tooltip-radius: 8px;
+  --space-width-avatar-width-l: 48px;
+  --space-width-avatar-width-m: 40px;
+  --space-width-avatar-width-s: 32px;
+  --space-width-avatar-width-xl: 64px;
+  --space-width-avatar-width-xs: 24px;
+  --space-width-avatar-width-xxl: 80px;
+  --space-width-empty-state-card-width: 516px;
+  --space-width-icon-button-width-default: 40px;
+  --space-width-icon-button-width-large: 48px;
+  --space-width-icon-button-width-small: 32px;
+  --space-width-icon-width-default: 16px;
+  --space-width-icon-width-large: 24px;
+  --space-width-icon-width-small: 12px;
+  --space-width-icon-width-xlarge: 32px;
+  --space-width-icon-width-xsmall: 10px;
+  --space-width-input-width: 246px;
+  --space-width-selector-width: 246px;
+  --typography-font-family-font-family: Sarabun;
+  --typography-font-family-font-family-html-code: Roboto Mono;
+
+  /* Shorthand aliases for common tokens */
+  --background-default: var(--color-background-background-default);
+  --background-subdued: var(--color-background-background-subdued);
+  --background-disabled: var(--color-background-background-disabled);
+  --background-hover: var(--color-background-background-hover);
+  --background-invert: var(--color-background-background-invert);
+  --background-dimmed: var(--color-background-background-dimmed);
+  --background-overlay: var(--color-background-background-overlay);
+  --background-on-surface: var(--color-background-background-on-surface);
+
+  --text-default: var(--color-text-text-default);
+  --text-subdued: var(--color-text-text-subdued);
+  --text-disabled: var(--color-text-text-disabled);
+  --text-interactive: var(--color-text-text-interactive);
+  --text-interactive-hover: var(--color-text-text-interactive-hover);
+  --text-on-dark: var(--color-text-text-invert);
+  --text-on-color: var(--color-text-text-invert);
+  --text-success: var(--color-success-text-success);
+  --text-warning: var(--color-warning-text-warning);
+  --text-error: var(--color-critical-text-critical);
+  --text-info: var(--color-text-text-interactive);
+
+  --border-default: var(--color-border-border-default);
+  --border-interactive: var(--color-border-border-interactive);
+  --border-interactive-hover: var(--color-border-border-hover);
+  --border-active: var(--color-border-border-active);
+  --border-disabled: var(--color-border-border-subdued);
+  --border-focus: var(--color-border-border-active);
+
+  --interactive-default: var(--color-primary-button-primary-background-default);
+  --interactive-hover: var(--color-primary-button-primary-background-hover);
+  --interactive-active: var(--color-border-border-active);
+  --interactive-disabled: var(--color-primary-button-primary-background-disabled);
+
+  --status-success: var(--color-success-border-success);
+  --status-success-subdued: var(--color-success-background-success);
+  --status-warning: var(--color-warning-border-warning);
+  --status-warning-subdued: var(--color-warning-background-warning);
+  --status-error: var(--color-critical-text-critical);
+  --status-error-subdued: var(--color-critical-background-critical);
+  --status-info: var(--color-text-text-interactive);
+  --status-info-subdued: var(--color-decorative-blue-decorative-background);
+
+  --loading-skeleton: var(--color-loading-skeleton);
+  --dropshadow-default: var(--color-dropshadow-default);
+
+  --brand-red: var(--color-brand-brand-red);
+  --brand-neutral: var(--color-brand-brand-neutral);
+  --brand-gray: var(--color-brand-brand-gray);
+
+  /* Button radius shortcuts */
+  --button-radius: var(--space-radius-button-radius);
+  --badge-radius: var(--space-radius-badge-radius);
+  --input-radius: var(--space-radius-input-radius);
+  --selector-radius: var(--space-radius-selector-radius);
+  --checkbox-radius: var(--space-radius-checkbox-radius);
+  --label-radius: var(--space-radius-label-radius);
+  --card-radius: var(--space-radius-card-radius);
+  --radius-8: 8px;
+  --radius-3: 3px;
+  --radius-pill: 9999px;
+
+  /* Spacing shortcuts */
+  --space-0: 0px;
+  --space-3: 3px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+
+  /* Social background colors */
+  --background-x: var(--color-background-social-background-x);
+  --background-facebook: var(--color-background-social-background-facebook);
+  --background-youtube: var(--color-background-social-background-youtube);
+  --background-twitch: var(--color-background-social-background-twitch);
+  --background-tiktok: var(--color-background-social-background-tiktok);
+  --background-snapchat: var(--color-background-social-background-snapchat);
+  --background-pinterest: var(--color-background-social-background-pinterest);
+  --background-linkedin: var(--color-background-social-background-linkedin);
+  --background-whatsapp: var(--color-background-social-background-whatsapp);
+  --background-line: var(--color-background-social-background-line);
+  --background-wechat: var(--color-background-social-background-wechat);
+  --background-bestbuy: var(--color-background-social-background-bestbuy);
+
+  --top-nav-background-default: var(--color-navigation-top-nav-background-default);
+
+  /* Legacy theme.css compatibility variables */
+  --background: var(--background-default);
+  --foreground: var(--text-default);
+  --card: var(--background-on-surface);
+  --card-foreground: var(--text-default);
+  --popover: rgba(0, 0, 0, 0);
+  --popover-foreground: var(--text-default);
+  --primary: var(--interactive-default);
+  --primary-foreground: var(--text-on-color);
+  --secondary: var(--background-subdued);
+  --secondary-foreground: var(--text-default);
+  --muted: var(--background-disabled);
+  --muted-foreground: var(--text-subdued);
+  --accent: var(--interactive-default);
+  --accent-foreground: var(--text-on-color);
+  --destructive: var(--status-error-subdued);
+  --destructive-foreground: var(--status-error);
+  --border: var(--border-default);
+  --input: rgba(0, 0, 0, 0);
+  --input-background: rgba(0, 0, 0, 0);
+  --ring: var(--border-focus);
+  --elevation-sm: 0px 1px 3px rgba(0, 0, 0, 0.12);
+  --chart-1: var(--interactive-default);
+  --chart-2: var(--text-default);
+  --chart-3: var(--text-subdued);
+  --chart-4: var(--text-disabled);
+  --chart-5: var(--background-disabled);
+  --radius: var(--radius-8);
+  --radius-button: var(--button-radius);
+  --radius-checkbox: var(--checkbox-radius);
+  --sidebar: var(--background-subdued);
+  --sidebar-foreground: var(--text-default);
+  --sidebar-primary: var(--interactive-default);
+  --sidebar-primary-foreground: var(--text-on-color);
+  --sidebar-accent: var(--interactive-default);
+  --sidebar-accent-foreground: var(--text-on-color);
+  --sidebar-border: var(--border-default);
+  --sidebar-ring: var(--border-focus);
+}
+
+.dark {
+  /* Design Tokens from Figma - Dark Mode */
+  --color-ai-background-ai-green: rgba(21, 60, 59, 1);
+  --color-ai-background-ai-purple: rgba(37, 35, 80, 1);
+  --color-ai-dropshadow-green: rgba(14, 224, 162, 0.15000000596046448);
+  --color-ai-dropshadow-purple: rgba(62, 57, 225, 0.15000000596046448);
+  --color-ai-gradient-green: rgba(112, 223, 190, 1);
+  --color-ai-gradient-purple: rgba(169, 166, 255, 1);
+  --color-ai-icon-ai-default: rgba(169, 166, 255, 1);
+  --color-ai-icon-ai-subdued: rgba(167, 167, 167, 1);
+  --color-ai-text-ai-default: rgba(169, 166, 255, 1);
+  --color-background-background-default: rgba(24, 25, 29, 1);
+  --color-background-background-dimmed: rgba(47, 49, 56, 1);
+  --color-background-background-disabled: rgba(33, 35, 41, 1);
+  --color-background-background-hover: rgba(50, 55, 66, 1);
+  --color-background-background-invert: rgba(255, 255, 255, 1);
+  --color-background-background-on-surface: rgba(33, 35, 41, 1);
+  --color-background-background-overlay: rgba(0, 0, 0, 0.699999988079071);
+  --color-background-background-subdued: rgba(37, 40, 47, 1);
+  --color-background-social-background-bestbuy: rgba(0, 70, 190, 1);
+  --color-background-social-background-facebook: rgba(24, 119, 242, 1);
+  --color-background-social-background-line: rgba(6, 199, 85, 1);
+  --color-background-social-background-linkedin: rgba(40, 103, 178, 1);
+  --color-background-social-background-pinterest: rgba(240, 0, 42, 1);
+  --color-background-social-background-snapchat: rgba(255, 252, 0, 1);
+  --color-background-social-background-tiktok: rgba(0, 0, 0, 1);
+  --color-background-social-background-twitch: rgba(100, 65, 164, 1);
+  --color-background-social-background-wechat: rgba(123, 179, 46, 1);
+  --color-background-social-background-whatsapp: rgba(37, 211, 102, 1);
+  --color-background-social-background-x: rgba(0, 0, 0, 1);
+  --color-background-social-background-youtube: rgba(245, 28, 13, 1);
+  --color-border-border-active: rgba(29, 102, 222, 1);
+  --color-border-border-default: rgba(50, 55, 66, 1);
+  --color-border-border-hover: rgba(228, 229, 232, 1);
+  --color-border-border-interactive: rgba(96, 102, 114, 1);
+  --color-border-border-subdued: rgba(50, 55, 66, 1);
+  --color-brand-brand-gray: rgba(169, 180, 189, 1);
+  --color-brand-brand-neutral: rgba(255, 255, 255, 1);
+  --color-brand-brand-red: rgba(245, 51, 63, 1);
+  --color-calendar-calendar-day-compare-background-hover: rgba(47, 49, 56, 1);
+  --color-calendar-calendar-day-compare-background-selected: rgba(228, 229, 232, 1);
+  --color-critical-background-critical: rgba(85, 13, 30, 1);
+  --color-critical-background-critical-subdued: rgba(85, 13, 30, 1);
+  --color-critical-border-critical: rgba(255, 87, 77, 1);
+  --color-critical-icon-critical: rgba(255, 87, 77, 1);
+  --color-critical-text-critical: rgba(255, 87, 77, 1);
+  --color-critical-text-critical-subdued: rgba(255, 87, 77, 1);
+  --color-danger-button-danger-background-default: rgba(191, 16, 68, 1);
+  --color-danger-button-danger-background-disabled: rgba(70, 40, 44, 1);
+  --color-danger-button-danger-background-hover: rgba(156, 9, 43, 1);
+  --color-danger-button-text-on-danger-default: rgba(228, 229, 232, 1);
+  --color-danger-button-text-on-danger-disabled: rgba(116, 88, 87, 1);
+  --color-decorative-blue-decorative-background: rgba(23, 50, 93, 1);
+  --color-decorative-blue-decorative-border: rgba(29, 102, 222, 1);
+  --color-decorative-blue-decorative-icon: rgba(154, 192, 255, 1);
+  --color-decorative-blue-decorative-text: rgba(154, 192, 255, 1);
+  --color-decorative-blue-decorative-text-subdued: rgba(154, 192, 255, 1);
+  --color-decorative-cool-gradient-color-1: rgba(86, 181, 255, 1);
+  --color-decorative-cool-gradient-color-2: rgba(255, 78, 166, 1);
+  --color-decorative-orange-decorative-background: rgba(89, 53, 27, 1);
+  --color-decorative-orange-decorative-border: rgba(255, 158, 11, 1);
+  --color-decorative-orange-decorative-icon: rgba(255, 158, 11, 1);
+  --color-decorative-orange-decorative-text: rgba(255, 158, 11, 1);
+  --color-decorative-red-decorative: rgba(255, 87, 77, 1);
+  --color-decorative-warm-gradient-color-1: rgba(247, 115, 0, 1);
+  --color-decorative-warm-gradient-color-2: rgba(235, 9, 135, 1);
+  --color-dropshadow-default: rgba(255, 255, 255, 0);
+  --color-filter-filter-background-active: rgba(23, 50, 93, 1);
+  --color-filter-filter-background-default: rgba(45, 50, 57, 1);
+  --color-filter-filter-background-disabled: rgba(37, 40, 47, 1);
+  --color-filter-filter-background-hover: rgba(65, 74, 95, 1);
+  --color-filter-filter-border-active: rgba(23, 50, 93, 1);
+  --color-filter-filter-border-active-hover: rgba(65, 74, 95, 1);
+  --color-filter-filter-border-default: rgba(45, 50, 57, 1);
+  --color-filter-filter-border-disabled: rgba(37, 40, 47, 1);
+  --color-filter-filter-border-hover: rgba(65, 74, 95, 1);
+  --color-filter-filter-text-active: rgba(154, 192, 255, 1);
+  --color-filter-filter-text-default: rgba(228, 229, 232, 1);
+  --color-filter-filter-text-disabled: rgba(96, 102, 114, 1);
+  --color-icon-icon-active: rgba(39, 111, 229, 1);
+  --color-icon-icon-default: rgba(228, 229, 232, 1);
+  --color-icon-icon-disabled: rgba(96, 102, 114, 1);
+  --color-icon-icon-invert: rgba(37, 40, 47, 1);
+  --color-icon-icon-invert-disabled: rgba(167, 167, 167, 1);
+  --color-icon-icon-subdued: rgba(167, 167, 167, 1);
+  --color-loading-skeleton: rgba(50, 55, 66, 1);
+  --color-navigation-nav-account-switcher-background-default: rgba(33, 35, 41, 1);
+  --color-navigation-nav-account-switcher-background-hover: rgba(47, 49, 56, 1);
+  --color-navigation-nav-account-switcher-background-selected: rgba(47, 49, 56, 1);
+  --color-navigation-nav-border-default: rgba(255, 255, 255, 0);
+  --color-navigation-nav-brand-icon-background-default: rgba(37, 40, 47, 1);
+  --color-navigation-nav-icon-active: rgba(154, 192, 255, 1);
+  --color-navigation-nav-icon-default: rgba(228, 229, 232, 1);
+  --color-navigation-nav-text-active: rgba(154, 192, 255, 1);
+  --color-navigation-nav-text-default: rgba(228, 229, 232, 1);
+  --color-navigation-nav-text-disabled: rgba(96, 102, 114, 1);
+  --color-navigation-nav-text-subdued: rgba(167, 167, 167, 1);
+  --color-navigation-navigation-partner-top-nav-partner-tab-active: rgba(154, 192, 255, 1);
+  --color-navigation-navigation-partner-top-nav-partner-tab-hover: rgba(37, 40, 47, 1);
+  --color-navigation-navigation-partner-v2-nav-partner-background-default: rgba(255, 255, 255, 1);
+  --color-navigation-navigation-partner-v2-nav-partner-icon-background-default: rgba(255, 255, 255, 1);
+  --color-navigation-navigation-partner-v2-nav-partner-icon-background-hover: rgba(242, 243, 244, 1);
+  --color-navigation-navigation-partner-v2-nav-partner-switcher-background-hover: rgba(242, 243, 244, 1);
+  --color-navigation-navigation-partner-v2-nav-partner-switcher-background-selected: rgba(234, 235, 237, 1);
+  --color-navigation-navigation-partner-v2-nav-partner-text-active: rgba(45, 62, 80, 1);
+  --color-navigation-navigation-partner-v2-nav-partner-text-subdued: rgba(108, 119, 132, 1);
+  --color-navigation-secondary-side-nav-background-active: rgba(65, 74, 95, 1);
+  --color-navigation-secondary-side-nav-background-hover: rgba(50, 55, 66, 1);
+  --color-navigation-side-nav-background-active: rgba(65, 74, 95, 1);
+  --color-navigation-side-nav-background-default: rgba(50, 55, 66, 1);
+  --color-navigation-side-nav-background-hover: rgba(69, 75, 88, 1);
+  --color-navigation-side-nav-background-subdued: rgba(37, 40, 47, 1);
+  --color-navigation-top-nav-background-default: rgba(50, 55, 66, 1);
+  --color-navigation-top-nav-background-hover: rgba(37, 40, 47, 1);
+  --color-primary-button-primary-background-default: rgba(39, 111, 229, 1);
+  --color-primary-button-primary-background-disabled: rgba(23, 50, 93, 1);
+  --color-primary-button-primary-background-hover: rgba(59, 130, 246, 1);
+  --color-primary-button-text-on-primary-default: rgba(255, 255, 255, 1);
+  --color-primary-button-text-on-primary-disabled: rgba(44, 82, 144, 1);
+  --color-reporting-primary: rgba(86, 181, 255, 1);
+  --color-reporting-secondary: rgba(255, 78, 166, 1);
+  --color-reporting-tertiary: rgba(236, 180, 26, 1);
+  --color-secondary-button-secondary-background-default: rgba(45, 50, 57, 1);
+  --color-secondary-button-secondary-background-disabled: rgba(37, 40, 47, 1);
+  --color-secondary-button-secondary-background-hover: rgba(65, 74, 95, 1);
+  --color-secondary-button-secondary-border-default: rgba(45, 50, 57, 1);
+  --color-secondary-button-secondary-border-disabled: rgba(37, 40, 47, 1);
+  --color-secondary-button-secondary-border-hover: rgba(65, 74, 95, 1);
+  --color-secondary-button-text-on-secondary-default: rgba(228, 229, 232, 1);
+  --color-secondary-button-text-on-secondary-disabled: rgba(96, 102, 114, 1);
+  --color-secondary-button-text-on-secondary-hover: rgba(228, 229, 232, 1);
+  --color-success-background-success: rgba(39, 81, 67, 1);
+  --color-success-border-success: rgba(50, 215, 75, 1);
+  --color-success-icon-success: rgba(50, 215, 75, 1);
+  --color-success-text-success: rgba(50, 215, 75, 1);
+  --color-tab-tab-background-active: rgba(65, 74, 95, 1);
+  --color-tab-tab-background-default: rgba(47, 49, 56, 1);
+  --color-tab-tab-background-hover: rgba(33, 35, 41, 1);
+  --color-tertiary-button-tertiary-background-default: rgba(255, 255, 255, 0);
+  --color-tertiary-button-tertiary-background-disabled: rgba(255, 255, 255, 0);
+  --color-tertiary-button-tertiary-background-hover: rgba(47, 49, 56, 1);
+  --color-tertiary-button-text-on-tertiary-default: rgba(228, 229, 232, 1);
+  --color-tertiary-button-text-on-tertiary-disabled: rgba(96, 102, 114, 1);
+  --color-text-text-default: rgba(228, 229, 232, 1);
+  --color-text-text-disabled: rgba(96, 102, 114, 1);
+  --color-text-text-interactive: rgba(154, 192, 255, 1);
+  --color-text-text-invert: rgba(37, 40, 47, 1);
+  --color-text-text-placeholder: rgba(96, 102, 114, 1);
+  --color-text-text-subdued: rgba(167, 167, 167, 1);
+  --color-warning-background-warning: rgba(101, 85, 33, 1);
+  --color-warning-border-warning: rgba(255, 227, 89, 1);
+  --color-warning-icon-warning: rgba(255, 227, 89, 1);
+  --color-warning-text-warning: rgba(255, 227, 89, 1);
+  --grid-brand-collapsed-1-column: 86px;
+  --grid-brand-expanded-1-column: 66px;
+  --grid-checklist-1-column: 58px;
+  --grid-mobile-1-column: 69px;
+  --grid-partner-1-column: 92px;
+  --grid-tablet-1-column: 67px;
+  --show-dark-mode-component: 1px;
+  --show-light-mode-component: 0px;
+  --show-v2-component: 0px;
+  --show-vnext-component: 1px;
+  --space-gap-gap-default: 8px;
+  --space-gap-gap-large: 16px;
+  --space-gap-gap-nav: 4px;
+  --space-gap-gap-small: 4px;
+  --space-gap-page-section-gap-default: 24px;
+  --space-height-badge-height: 24px;
+  --space-height-button-height-default: 40px;
+  --space-height-button-height-large: 48px;
+  --space-height-button-height-small: 32px;
+  --space-height-icon-height-default: 16px;
+  --space-height-icon-height-large: 24px;
+  --space-height-icon-height-small: 12px;
+  --space-height-icon-height-xlarge: 32px;
+  --space-height-input-height-default: 40px;
+  --space-height-input-height-small: 32px;
+  --space-height-label-height-default: 32px;
+  --space-height-label-height-small: 24px;
+  --space-height-nav-child-item-height: 32px;
+  --space-height-nav-primary-item-height: 40px;
+  --space-height-select-item-height: 40px;
+  --space-padding-alert-banner-padding-leftright-large: 16px;
+  --space-padding-alert-banner-padding-leftright-small: 8px;
+  --space-padding-alert-banner-padding-topbottom-large: 16px;
+  --space-padding-alert-banner-padding-topbottom-small: 8px;
+  --space-padding-badge-padding-leftright: 12px;
+  --space-padding-button-padding-leftright-default: 16px;
+  --space-padding-button-padding-leftright-large: 24px;
+  --space-padding-card-padding: 16px;
+  --space-padding-dropdown-icon-alignment-padding: 3px;
+  --space-padding-input-padding-leftright: 12px;
+  --space-padding-input-padding-leftright-small: 4px;
+  --space-padding-label-padding-leftright: 16px;
+  --space-padding-menu-padding-leftright: 0px;
+  --space-padding-menu-padding-topbottom: 0px;
+  --space-padding-nav-item-padding-right: 8px;
+  --space-padding-nav-item-primary-padding-left: 16px;
+  --space-padding-nav-item-secondary-padding-left: 32px;
+  --space-padding-nav-item-tertiary-padding-left: 48px;
+  --space-padding-nav-padding-leftright: 12px;
+  --space-padding-nav-padding-topbottom: 12px;
+  --space-padding-select-item-padding-left-child: 32px;
+  --space-padding-select-item-padding-leftright-default: 16px;
+  --space-padding-select-item-padding-topbottom: 8px;
+  --space-padding-selector-padding-default: 16px;
+  --space-padding-selector-padding-small: 8px;
+  --space-padding-tab-padding-leftright: 24px;
+  --space-padding-tab-padding-topbottom: 4px;
+  --space-padding-table-cell-padding-leftright-default: 8px;
+  --space-padding-table-cell-padding-leftright-large: 16px;
+  --space-padding-table-cell-padding-topbottom: 16px;
+  --space-padding-table-heading-padding-topbottom: 8px;
+  --space-radius-alert-banner-radius: 8px;
+  --space-radius-avatar-radius: 9999px;
+  --space-radius-avatar-square-radius: 8px;
+  --space-radius-badge-radius: 9999px;
+  --space-radius-button-focus-border-radius: 9999px;
+  --space-radius-button-radius: 9999px;
+  --space-radius-card-radius: 8px;
+  --space-radius-checkbox-radius: 3px;
+  --space-radius-input-focus-border-radius: 10px;
+  --space-radius-input-radius: 8px;
+  --space-radius-label-radius: 9999px;
+  --space-radius-menu-radius: 8px;
+  --space-radius-page-radius: 16px;
+  --space-radius-pill-radius: 9999px;
+  --space-radius-select-item-radius: 0px;
+  --space-radius-selector-condensed-radius: 9999px;
+  --space-radius-selector-icon-radius: 3px;
+  --space-radius-selector-radius: 8px;
+  --space-radius-social-icons-radius: 9999px;
+  --space-radius-tooltip-radius: 8px;
+  --space-width-avatar-width-l: 48px;
+  --space-width-avatar-width-m: 40px;
+  --space-width-avatar-width-s: 32px;
+  --space-width-avatar-width-xl: 64px;
+  --space-width-avatar-width-xs: 24px;
+  --space-width-avatar-width-xxl: 80px;
+  --space-width-empty-state-card-width: 516px;
+  --space-width-icon-button-width-default: 40px;
+  --space-width-icon-button-width-large: 48px;
+  --space-width-icon-button-width-small: 32px;
+  --space-width-icon-width-default: 16px;
+  --space-width-icon-width-large: 24px;
+  --space-width-icon-width-small: 12px;
+  --space-width-icon-width-xlarge: 32px;
+  --space-width-icon-width-xsmall: 10px;
+  --space-width-input-width: 246px;
+  --space-width-selector-width: 246px;
+  --typography-font-family-font-family: Sarabun;
+  --typography-font-family-font-family-html-code: Roboto Mono;
+
+  /* Shorthand aliases for common tokens - Dark Mode */
+  --background-default: var(--color-background-background-default);
+  --background-subdued: var(--color-background-background-subdued);
+  --background-disabled: var(--color-background-background-disabled);
+  --background-hover: var(--color-background-background-hover);
+  --background-invert: var(--color-background-background-invert);
+  --background-dimmed: var(--color-background-background-dimmed);
+  --background-overlay: var(--color-background-background-overlay);
+  --background-on-surface: var(--color-background-background-on-surface);
+
+  --text-default: var(--color-text-text-default);
+  --text-subdued: var(--color-text-text-subdued);
+  --text-disabled: var(--color-text-text-disabled);
+  --text-interactive: var(--color-text-text-interactive);
+  --text-interactive-hover: var(--color-text-text-interactive-hover);
+  --text-on-dark: var(--color-text-text-invert);
+  --text-on-color: var(--color-text-text-invert);
+  --text-success: var(--color-success-text-success);
+  --text-warning: var(--color-warning-text-warning);
+  --text-error: var(--color-critical-text-critical);
+  --text-info: var(--color-text-text-interactive);
+
+  --border-default: var(--color-border-border-default);
+  --border-interactive: var(--color-border-border-interactive);
+  --border-interactive-hover: var(--color-border-border-hover);
+  --border-active: var(--color-border-border-active);
+  --border-disabled: var(--color-border-border-subdued);
+  --border-focus: var(--color-border-border-active);
+
+  --interactive-default: var(--color-primary-button-primary-background-default);
+  --interactive-hover: var(--color-primary-button-primary-background-hover);
+  --interactive-active: var(--color-border-border-active);
+  --interactive-disabled: var(--color-primary-button-primary-background-disabled);
+
+  --status-success: var(--color-success-border-success);
+  --status-success-subdued: var(--color-success-background-success);
+  --status-warning: var(--color-warning-border-warning);
+  --status-warning-subdued: var(--color-warning-background-warning);
+  --status-error: var(--color-critical-text-critical);
+  --status-error-subdued: var(--color-critical-background-critical);
+  --status-info: var(--color-text-text-interactive);
+  --status-info-subdued: var(--color-decorative-blue-decorative-background);
+
+  --loading-skeleton: var(--color-loading-skeleton);
+  --dropshadow-default: var(--color-dropshadow-default);
+
+  --brand-red: var(--color-brand-brand-red);
+  --brand-neutral: var(--color-brand-brand-neutral);
+  --brand-gray: var(--color-brand-brand-gray);
+
+  --top-nav-background-default: var(--color-navigation-top-nav-background-default);
+
+  /* Social background colors - Same in dark mode */
+  --background-x: var(--color-background-social-background-x);
+  --background-facebook: var(--color-background-social-background-facebook);
+  --background-youtube: var(--color-background-social-background-youtube);
+  --background-twitch: var(--color-background-social-background-twitch);
+  --background-tiktok: var(--color-background-social-background-tiktok);
+  --background-snapchat: var(--color-background-social-background-snapchat);
+  --background-pinterest: var(--color-background-social-background-pinterest);
+  --background-linkedin: var(--color-background-social-background-linkedin);
+  --background-whatsapp: var(--color-background-social-background-whatsapp);
+  --background-line: var(--color-background-social-background-line);
+  --background-wechat: var(--color-background-social-background-wechat);
+  --background-bestbuy: var(--color-background-social-background-bestbuy);
+
+  /* Legacy theme.css compatibility variables - Dark Mode */
+  --background: var(--background-default);
+  --foreground: var(--text-default);
+  --card: var(--background-on-surface);
+  --card-foreground: var(--text-default);
+  --popover: var(--background-on-surface);
+  --popover-foreground: var(--text-default);
+  --primary: var(--text-on-dark);
+  --primary-foreground: var(--text-default);
+  --secondary: var(--background-subdued);
+  --secondary-foreground: var(--text-default);
+  --muted: var(--background-hover);
+  --muted-foreground: var(--text-subdued);
+  --accent: var(--interactive-default);
+  --accent-foreground: var(--text-on-color);
+  --destructive: var(--status-error);
+  --destructive-foreground: var(--status-error-subdued);
+  --border: var(--border-default);
+  --input: rgba(0, 0, 0, 0);
+  --input-background: rgba(0, 0, 0, 0);
+  --ring: var(--border-focus);
+  --chart-1: var(--interactive-default);
+  --chart-2: var(--text-default);
+  --chart-3: var(--text-subdued);
+  --chart-4: var(--text-disabled);
+  --chart-5: var(--background-disabled);
+  --sidebar: var(--background-subdued);
+  --sidebar-foreground: var(--text-default);
+  --sidebar-primary: var(--interactive-default);
+  --sidebar-primary-foreground: var(--text-on-color);
+  --sidebar-accent: var(--background-subdued);
+  --sidebar-accent-foreground: var(--text-default);
+  --sidebar-border: var(--background-hover);
+  --sidebar-ring: var(--border-focus);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-button: var(--button-radius);
+  --radius-checkbox: var(--checkbox-radius);
+  --drop-shadow-sm: var(--elevation-sm);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-family);
+  }
+}
+
+/**
+ * Base typography. This is not applied to elements which have an ancestor with a Tailwind text class.
+ */
+@layer base {
+  :where(:not(:has([class*=" text-"]), :not(:has([class^="text-"])))) {
+    h1 {
+      font-size: var(--text-4xl);
+      font-weight: 700; /* Bold */
+      line-height: 1.5;
+      font-family: var(--font-family);
+    }
+
+    h2 {
+      font-size: var(--text-xl);
+      font-weight: 700; /* Bold */
+      line-height: 1.5;
+      font-family: var(--font-family);
+    }
+
+    h3 {
+      font-size: var(--text-lg);
+      font-weight: 600; /* SemiBold */
+      line-height: 1.5;
+      font-family: var(--font-family);
+    }
+
+    h4 {
+      font-size: var(--text-base);
+      font-weight: 600; /* SemiBold */
+      line-height: 1.5;
+      font-family: var(--font-family);
+    }
+
+    p {
+      font-size: var(--text-base);
+      font-weight: 400; /* Regular */
+      line-height: 1.5;
+      font-family: var(--font-family);
+    }
+
+    label {
+      font-size: var(--text-sm);
+      font-weight: 400; /* Regular */
+      line-height: 1.5;
+      font-family: var(--font-family);
+    }
+
+    button {
+      font-size: var(--text-base);
+      font-weight: 600; /* SemiBold */
+      line-height: 1.5;
+      font-family: var(--font-family);
+    }
+
+    input {
+      font-size: var(--text-base);
+      font-weight: 400; /* Regular */
+      line-height: 1.5;
+      font-family: var(--font-family);
+    }
+  }
+}
+
+html {
+  font-size: var(--font-size);
+}
+
+/* ── AI Border Style ── */
+@property --ai-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes ai-border-spin {
+  to {
+    --ai-angle: 360deg;
+  }
+}
+
+.ai-border {
+  --ai-border-width: 1.5px;
+  position: relative;
+  border: none !important;
+  background: var(--card);
+  background-clip: padding-box;
+  isolation: isolate;
+}
+
+.ai-border::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--ai-border-width) * -1);
+  border-radius: inherit;
+  padding: var(--ai-border-width);
+  background: conic-gradient(
+    from var(--ai-angle),
+    var(--accent),
+    color-mix(in srgb, var(--accent) 60%, var(--destructive-foreground)),
+    color-mix(in srgb, var(--accent) 40%, var(--chart-3)),
+    var(--ring),
+    var(--accent)
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: ai-border-spin 3s linear infinite;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.ai-border::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--ai-border-width) * -3);
+  border-radius: inherit;
+  padding: calc(var(--ai-border-width) * 3);
+  background: conic-gradient(
+    from var(--ai-angle),
+    var(--accent),
+    color-mix(in srgb, var(--accent) 60%, var(--destructive-foreground)),
+    color-mix(in srgb, var(--accent) 40%, var(--chart-3)),
+    var(--ring),
+    var(--accent)
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0.15;
+  filter: blur(6px);
+  animation: ai-border-spin 3s linear infinite;
+  z-index: -2;
+  pointer-events: none;
+}
