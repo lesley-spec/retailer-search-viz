@@ -1,8 +1,8 @@
 import svgPaths from "../../imports/svg-4mdkeb7ycr";
 import svgPaths2 from "../../imports/svg-w751u6a6wp";
-import imgBrandProfilePicture from "figma:asset/7582cfd7dca9a384cd94bd5dbf01449baba1c8d7.png";
 import { AvatarDropdown } from "./AvatarDropdown";
 import { FinanceDropdown } from "./FinanceDropdown";
+import { AccountSwitcher } from "./AccountSwitcher";
 import { useState, type ReactNode } from "react";
 import { useNavigate, useLocation } from "react-router";
 
@@ -99,44 +99,8 @@ export function AppShell({ leftNav, children }: AppShellProps) {
         className="h-16 shrink-0 flex items-center justify-between px-4 sticky top-0 z-10"
         style={{ background: "var(--color-navigation-top-nav-background-default, #323742)" }}
       >
-        {/* Account name pill (left side) */}
-          <div
-            className="flex items-center gap-2 rounded-full pl-1 pr-4 py-1"
-            style={{ background: "var(--card)" }}
-          >
-            <div className="size-8 rounded-full overflow-hidden">
-              <img
-                src={imgBrandProfilePicture}
-                alt="Adidas"
-                className="size-full object-cover"
-              />
-            </div>
-            <div>
-              <p
-                className="font-['Sarabun',sans-serif] text-[length:var(--text-base)]"
-                style={{
-                  color: "var(--sidebar-foreground)",
-                  fontWeight: "var(--font-weight-medium)",
-                }}
-              >
-                Adidas
-              </p>
-              <p
-                className="font-['Sarabun',sans-serif] text-[10px] leading-[13px]"
-                style={{ color: "var(--muted-foreground)" }}
-              >
-                Performance
-              </p>
-            </div>
-            <div className="size-[10px] ml-2">
-              <svg className="size-full" fill="none" viewBox="0 0 10 10">
-                <path
-                  d={svgPaths.p382bad00}
-                  fill="var(--sidebar-foreground)"
-                />
-              </svg>
-            </div>
-          </div>
+        {/* Account / program switcher */}
+        <AccountSwitcher />
 
         {/* Right side: icons + finance + avatar */}
         <div className="flex items-center gap-2">
@@ -212,7 +176,7 @@ export function AppShell({ leftNav, children }: AppShellProps) {
               return (
                 <button
                   key={item.id}
-                  className="flex flex-col items-center justify-center py-2 w-16 cursor-pointer hover:opacity-80 transition-opacity"
+                  className="flex flex-col items-center justify-center py-4 size-16 cursor-pointer hover:opacity-80 transition-opacity"
                   onClick={() => {
                     if (item.id === "engage") navigate("/dashboard/digest");
                     else if (item.id === "discover") navigate("/partners");
@@ -250,7 +214,7 @@ export function AppShell({ leftNav, children }: AppShellProps) {
                     </svg>
                   </div>
                   <span
-                    className="text-[10px] tracking-[0.2px] mt-0.5 font-['Sarabun',sans-serif]"
+                    className="text-[10px] leading-[13px] tracking-[0.2px] w-[54px] text-center font-['Sarabun',sans-serif]"
                     style={{
                       color: "var(--sidebar-foreground)",
                       fontWeight: isActive

@@ -49,6 +49,11 @@
   --border-focus: #006ECA;
   --border-error: #C81426;
   --border-accent: #0077DB;
+
+  /* Filter Button (styleguide VNEXT) */
+  --filter-button-bg: #F0F1F3;
+  --filter-button-fg: #25282F;
+  --filter-button-border: #F0F1F3;
   
   /* ========================================
      COLORS - TEXT
@@ -299,6 +304,11 @@
   --border-focus: #0077DB;
   --border-error: #EF4444;
   --border-accent: #0077DB;
+
+  /* Filter Button (styleguide VNEXT Dark) */
+  --filter-button-bg: #2D3239;
+  --filter-button-fg: #E4E5E8;
+  --filter-button-border: #2D3239;
   
   /* ========================================
      COLORS - TEXT
@@ -394,17 +404,17 @@
   /* ========================================
      SIDEBAR
      ======================================== */
-  --sidebar: #121212;
-  --sidebar-foreground: #FFFFFF;
+  --sidebar: #323742;
+  --sidebar-foreground: #E4E5E8;
   --sidebar-primary: #006ECA;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F0F0F0;
-  --sidebar-accent-foreground: #121212;
+  --sidebar-accent: #414A5F;
+  --sidebar-accent-foreground: #9AC0FF;
   --sidebar-border: #949494;
   --sidebar-ring: #006ECA;
-  --sidebar-panel: #1E1E1E;
-  --sidebar-icon-active: #64A0FF;
-  --sidebar-icon-active-bg: #283C5A;
+  --sidebar-panel: #25282F;
+  --sidebar-icon-active: #9AC0FF;
+  --sidebar-icon-active-bg: #414A5F;
 
   /* ========================================
      NAVIGATION
@@ -426,7 +436,7 @@
      COMPONENT-SPECIFIC
      ======================================== */
   --finance-widget: #323741;
-  --badge-count: #BF1044;
+  --badge-count: #FF574D;
   --action-icon-bg: #283C5A;
   --loading-skeleton: #323742;
   --dropshadow-default: rgba(255, 255, 255, 0);
@@ -483,6 +493,9 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
+  --color-border-interactive: var(--border-interactive);
+  --color-filter-button-bg: var(--filter-button-bg);
+  --color-filter-button-fg: var(--filter-button-fg);
   --color-input: var(--input);
   --color-input-background: var(--input-background);
   --color-ring: var(--ring);

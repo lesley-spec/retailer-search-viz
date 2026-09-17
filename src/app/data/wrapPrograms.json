@@ -1,0 +1,100 @@
+{
+  "programs": [
+    {
+      "advertiserId": 1342402,
+      "advertiserName": "Nest Bedding",
+      "programId": 23505,
+      "programName": "Nest Bedding - Creator",
+      "campaignCount": 38,
+      "completedCount": 32
+    },
+    {
+      "advertiserId": 224723,
+      "advertiserName": "Airbnb",
+      "programId": 29679,
+      "programName": "Airbnb Creators Program",
+      "campaignCount": 175,
+      "completedCount": 126
+    },
+    {
+      "advertiserId": 5261220,
+      "advertiserName": "Nordstrom",
+      "programId": 23922,
+      "programName": "Nordstrom - Creator",
+      "campaignCount": 85,
+      "completedCount": 71
+    },
+    {
+      "advertiserId": 3879214,
+      "advertiserName": "TrustedHousesitters Ltd",
+      "programId": 42223,
+      "programName": "TrustedHousesitters Ltd - Creator",
+      "campaignCount": 5,
+      "completedCount": 0
+    },
+    {
+      "advertiserId": 6141108,
+      "advertiserName": "Best Choice Products",
+      "programId": 33526,
+      "programName": "Best Choice Products - Creator",
+      "campaignCount": 123,
+      "completedCount": 64
+    },
+    {
+      "advertiserId": 1434782,
+      "advertiserName": "Best Buy U.S.",
+      "programId": 28102,
+      "programName": "Best Buy U.S. - Creator",
+      "campaignCount": 28,
+      "completedCount": 13
+    },
+    {
+      "advertiserId": 1811041,
+      "advertiserName": "DoorDash, Inc.",
+      "programId": 31054,
+      "programName": "DoorDash, Inc. US Influencer",
+      "campaignCount": 36,
+      "completedCount": 27
+    },
+    {
+      "advertiserId": 5353686,
+      "advertiserName": "Preply",
+      "programId": 24470,
+      "programName": "Preply - Creator",
+      "campaignCount": 36,
+      "completedCount": 24
+    },
+    {
+      "advertiserId": 2428122,
+      "advertiserName": "Wargaming Group Limited",
+      "programId": 51818,
+      "programName": "Wargaming Group Limited - Creators Program",
+      "campaignCount": 4,
+      "completedCount": 0
+    },
+    {
+      "advertiserId": 1213441,
+      "advertiserName": "The Home Depot",
+      "programId": 28226,
+      "programName": "The Home Depot - Creator",
+      "campaignCount": 137,
+      "completedCount": 101
+    },
+    {
+      "advertiserId": 5716640,
+      "advertiserName": "CVS Health",
+      "programId": 28643,
+      "programName": "CVS Health - Branded Creator Portal",
+      "campaignCount": 41,
+      "completedCount": 34
+    },
+    {
+      "advertiserId": 6780099,
+      "advertiserName": "Jobber",
+      "programId": 46534,
+      "programName": "Jobber Ambassador Program",
+      "campaignCount": 15,
+      "completedCount": 12
+    }
+  ]
+}

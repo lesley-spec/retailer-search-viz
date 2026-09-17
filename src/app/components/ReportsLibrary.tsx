@@ -4,7 +4,7 @@ import {
   Tooltip, ResponsiveContainer, Cell,
 } from "recharts";
 import { useNavigate } from "react-router";
-import { chartTokens } from "./ReportPageShell";
+import { chartTokens, ReportSearchInput, ReportFilterButton } from "./ReportPageShell";
 import { PartnerSlideout } from "./PartnerSlideout";
 
 /* ═══════════════════════════════════════════════════════════
@@ -332,7 +332,7 @@ export function ReportsLibrary() {
           <div className="grid grid-cols-3 gap-[16px]">
 
             {/* Top 5 Partners table (2/3) */}
-            <div className="col-span-2 bg-card overflow-hidden" style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}>
+            <div className="col-span-2 overflow-hidden">
               <div className="flex items-center justify-between px-[16px] py-[12px]" style={{ borderBottom: "1px solid var(--border)" }}>
                 <span style={{ fontFamily: FONT, fontWeight: 600, fontSize: "var(--text-base)", color: "var(--foreground)" }}>Top Partners by Revenue</span>
                 <button
@@ -445,40 +445,21 @@ export function ReportsLibrary() {
         <div className="flex flex-col gap-[12px]">
 
           {/* Filters */}
-          <div className="flex items-center gap-[10px]">
-            <div
-              className="flex items-center gap-[8px] h-[36px] px-[12px] bg-card"
-              style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)", width: 240 }}
-            >
-              <svg className="size-[14px] shrink-0" viewBox="0 0 16 16" fill="none">
-                <circle cx="6.5" cy="6.5" r="5" stroke="var(--muted-foreground)" strokeWidth="1.3" />
-                <path d="M10.5 10.5L14.5 14.5" stroke="var(--muted-foreground)" strokeWidth="1.3" strokeLinecap="round" />
-              </svg>
-              <input
-                className="flex-1 bg-transparent outline-none text-foreground placeholder:text-muted-foreground"
-                style={{ fontFamily: FONT, fontSize: "var(--text-base)", fontWeight: 400 }}
-                placeholder="Search partners..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
+          <div className="flex items-center gap-[8px] flex-wrap">
+            <ReportSearchInput
+              value={searchQuery}
+              onChange={setSearchQuery}
+              placeholder="Search partners..."
+              width="240px"
+            />
             {["All", "Gold", "Silver", "Bronze", "New"].map((tier) => (
-              <button
+              <ReportFilterButton
                 key={tier}
-                className="h-[32px] px-[14px] cursor-pointer transition-colors"
-                style={{
-                  fontFamily: FONT,
-                  fontSize: "var(--text-sm)",
-                  fontWeight: partnerFilter === tier ? 600 : 400,
-                  borderRadius: "var(--radius-button)",
-                  border: partnerFilter === tier ? "1.5px solid var(--accent)" : "1px solid var(--border)",
-                  background: partnerFilter === tier ? "var(--card)" : "var(--card)",
-                  color: partnerFilter === tier ? "var(--accent)" : "var(--muted-foreground)",
-                }}
+                active={partnerFilter === tier}
                 onClick={() => setPartnerFilter(tier)}
               >
                 {tier}
-              </button>
+              </ReportFilterButton>
             ))}
             <span className="ml-auto" style={{ fontFamily: FONT, fontSize: "var(--text-sm)", fontWeight: 400, color: "var(--muted-foreground)" }}>
               {sortedPartners.length} partner{sortedPartners.length !== 1 ? "s" : ""}
@@ -486,7 +467,7 @@ export function ReportsLibrary() {
           </div>
 
           {/* Full table */}
-          <div className="w-full bg-card overflow-hidden" style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}>
+          <div className="w-full overflow-hidden">
             <table className="w-full border-collapse">
               <thead>
                 <tr style={{ borderBottom: "1px solid var(--border)" }}>

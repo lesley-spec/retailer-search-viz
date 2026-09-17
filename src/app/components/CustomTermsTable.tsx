@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { ReportSearchInput, ReportFilterButton } from "./ReportPageShell";
 
 // Inlined SVG path for Show/Hide columns icon
 const SVG_PATHS = {
@@ -102,52 +102,15 @@ export function CustomTermsTable() {
       {/* Filters */}
       <div
         className="flex flex-wrap items-start w-full"
-        style={{ gap: "10px" }}
+        style={{ gap: "8px" }}
       >
-        {/* Search Input */}
-        <div
-          className="bg-card border border-border h-[38px] flex items-center relative"
-          style={{
-            borderRadius: "var(--radius)",
-            paddingLeft: "10px",
-            paddingRight: "10px",
-            paddingTop: "7px",
-            paddingBottom: "7px",
-            width: "255px",
-          }}
-        >
-          <Search
-            className="text-muted-foreground shrink-0"
-            style={{ width: "16px", height: "16px" }}
-          />
-          <input
-            type="text"
-            placeholder="Search  Name"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="bg-transparent border-none outline-none flex-1 text-foreground placeholder:text-muted-foreground font-['Sarabun',sans-serif]"
-            style={{
-              fontSize: "var(--text-base)",
-              lineHeight: "18px",
-              fontWeight: 400,
-              marginLeft: "10px",
-            }}
-          />
-        </div>
-        {/* Type Filter Button */}
-        <button
-          className="bg-card border border-border h-[38px] flex items-center justify-center hover:bg-muted transition-colors font-['Sarabun',sans-serif] text-foreground"
-          style={{
-            borderRadius: "var(--radius)",
-            paddingLeft: "10px",
-            paddingRight: "10px",
-            fontWeight: 600,
-            fontSize: "var(--text-base)",
-            lineHeight: "18px",
-          }}
-        >
-          Type
-        </button>
+        <ReportSearchInput
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Search Name"
+          width="255px"
+        />
+        <ReportFilterButton>Type</ReportFilterButton>
       </div>
 
       {/* Table Actions Row */}

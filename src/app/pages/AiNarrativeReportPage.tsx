@@ -2,7 +2,16 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { format, startOfDay, subDays } from "date-fns";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { ReportPageShell } from "../components/ReportPageShell";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { ReportPageShell, chartTokens } from "../components/ReportPageShell";
 import { Skeleton } from "../components/ui/skeleton";
 import {
   AI_NARRATIVE_PIN,
@@ -26,6 +35,12 @@ import {
 
 type WrapTab = "prompt" | "markdown";
 type DrawerView = "edit" | "history" | "version";
+
+function deltaColor(up?: boolean) {
+  if (up === false) return chartTokens.error;
+  if (up === true) return chartTokens.success;
+  return "var(--muted-foreground)";
+}
 
 function last7Days() {
   const to = startOfDay(new Date());
@@ -365,7 +380,7 @@ export function AiNarrativeReportPage() {
                     style={{
                       fontSize: 12,
                       fontWeight: 600,
-                      color: k.up === false ? "var(--destructive, #dc2626)" : "var(--success, #16a34a)",
+                      color: deltaColor(k.up),
                     }}
                   >
                     {k.delta}
@@ -377,42 +392,54 @@ export function AiNarrativeReportPage() {
             <Section title="01 · Exposure" headline={report.exposureHeadline}>
               <div className="grid grid-cols-2 gap-[12px]">
                 <ChartCard label="Impressions trend">
-                  <div className="flex items-end gap-[4px] h-[120px]">
-                    {report.impressionBars.map((h, i) => (
-                      <div
-                        key={i}
-                        className="flex-1 rounded-[3px]"
-                        style={{
-                          height: `${h}%`,
-                          background: "linear-gradient(180deg, #60a5fa 0%, var(--accent, #2563eb) 100%)",
-                          opacity: i > 8 ? 1 : 0.55,
-                        }}
+                  <ResponsiveContainer width="100%" height={160}>
+                    <BarChart
+                      data={report.impressionBars.map((value, i) => ({
+                        day: `D${i + 1}`,
+                        value,
+                      }))}
+                      margin={{ top: 4, right: 4, left: -18, bottom: 0 }}
+                    >
+                      <CartesianGrid strokeDasharray={chartTokens.gridDash} stroke={chartTokens.gridStroke} vertical={false} />
+                      <XAxis dataKey="day" tick={chartTokens.axisTick} axisLine={chartTokens.axisLine} tickLine={false} interval={1} />
+                      <YAxis tick={chartTokens.axisTick} axisLine={false} tickLine={false} domain={[0, 100]} />
+                      <Tooltip
+                        contentStyle={chartTokens.tooltipStyle}
+                        labelStyle={chartTokens.tooltipLabelStyle}
+                        itemStyle={chartTokens.tooltipItemStyle}
+                        formatter={(value: number) => [value, "Impressions"]}
                       />
-                    ))}
-                  </div>
+                      <Bar dataKey="value" name="Impressions" fill={chartTokens.primary} radius={[3, 3, 0, 0]} maxBarSize={28} />
+                    </BarChart>
+                  </ResponsiveContainer>
                 </ChartCard>
                 <ChartCard label="Clicks by day">
-                  <div className="flex items-end gap-[4px] h-[120px]">
-                    {report.clickBars.map((h, i) => (
-                      <div
-                        key={i}
-                        className="flex-1 rounded-[3px]"
-                        style={{
-                          height: `${h}%`,
-                          background: "#38bdf8",
-                        }}
+                  <ResponsiveContainer width="100%" height={160}>
+                    <BarChart
+                      data={report.clickBars.map((value, i) => ({
+                        day: `D${i + 1}`,
+                        value,
+                      }))}
+                      margin={{ top: 4, right: 4, left: -18, bottom: 0 }}
+                    >
+                      <CartesianGrid strokeDasharray={chartTokens.gridDash} stroke={chartTokens.gridStroke} vertical={false} />
+                      <XAxis dataKey="day" tick={chartTokens.axisTick} axisLine={chartTokens.axisLine} tickLine={false} interval={1} />
+                      <YAxis tick={chartTokens.axisTick} axisLine={false} tickLine={false} domain={[0, 100]} />
+                      <Tooltip
+                        contentStyle={chartTokens.tooltipStyle}
+                        labelStyle={chartTokens.tooltipLabelStyle}
+                        itemStyle={chartTokens.tooltipItemStyle}
+                        formatter={(value: number) => [value, "Clicks"]}
                       />
-                    ))}
-                  </div>
+                      <Bar dataKey="value" name="Clicks" fill={chartTokens.secondary} radius={[3, 3, 0, 0]} maxBarSize={28} />
+                    </BarChart>
+                  </ResponsiveContainer>
                 </ChartCard>
               </div>
             </Section>
 
             <Section title="02 · Attention" headline={report.attentionHeadline}>
-              <div
-                className="bg-card overflow-x-auto"
-                style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}
-              >
+              <div className="overflow-x-auto">
                 <table className="w-full border-collapse font-['Sarabun',sans-serif]" style={{ fontSize: 13 }}>
                   <thead>
                     <tr className="text-muted-foreground text-left">
@@ -929,9 +956,10 @@ function Chip({ good, children }: { good: boolean; children: ReactNode }) {
     <span
       className="inline-block px-[8px] py-[2px] rounded-full"
       style={{
-        background: good ? "rgba(22,163,74,0.12)" : "rgba(220,38,38,0.12)",
-        color: good ? "var(--success, #16a34a)" : "var(--destructive, #dc2626)",
+        background: good ? chartTokens.successBg : chartTokens.errorBg,
+        color: good ? chartTokens.success : chartTokens.error,
         fontSize: 12,
+        fontWeight: 600,
       }}
     >
       {children}

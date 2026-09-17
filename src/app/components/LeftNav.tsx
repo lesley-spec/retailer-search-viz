@@ -64,8 +64,6 @@ const baseNavStructure: PrimaryItem[] = [
     path: "/campaigns",
     secondary: [
       { navKey: "campaigns", label: "Campaigns", path: "/campaigns" },
-      { navKey: "campaigns-ad-groups", label: "Ad Groups", path: "/campaigns/ad-groups" },
-      { navKey: "campaigns-creatives", label: "Creatives", path: "/campaigns/creatives" },
     ],
   },
   {
@@ -275,9 +273,18 @@ export function LeftNav() {
 
   useEffect(() => {
     const activeSection = buildNavStructure(pinned).find((item) =>
-      flattenSecondary(item.secondary ?? []).some(
-        (sub) => sub.path && location.pathname === sub.path,
-      ),
+      flattenSecondary(item.secondary ?? []).some((sub) => {
+        if (!sub.path) return false;
+        if (sub.path === location.pathname) return true;
+        if (
+          sub.path === "/campaigns" &&
+          (location.pathname.startsWith("/reports/campaign-wrap/") ||
+            location.pathname.startsWith("/reports/campaign-performance/"))
+        ) {
+          return true;
+        }
+        return false;
+      }),
     );
     if (!activeSection) return;
     setExpandedSections((prev) => {
@@ -348,18 +355,29 @@ export function LeftNav() {
   };
 
   return (
-    <nav className="flex flex-col gap-1">
+    <nav className="flex flex-col gap-1 w-full">
       {navStructure.map((item) => {
         const hasChildren = !!(item.secondary && item.secondary.length > 0);
         const isOpen = hasChildren && expandedSections.has(item.label);
         const flat = flattenSecondary(item.secondary ?? []);
 
-        /* Primary is active only on its own route — nested items carry their own active state */
-        const isPrimaryActive = !!(item.path && location.pathname === item.path);
+        /* Only leaf pages get the active pill — parent groups expand but stay inactive */
+        const isPrimaryActive =
+          !hasChildren && !!(item.path && location.pathname === item.path);
 
-        const pathMatches = flat.filter(
-          (s) => s.path && s.path === location.pathname && !s.children?.length,
-        );
+        const pathMatches = flat.filter((s) => {
+          if (!s.path || s.children?.length) return false;
+          if (s.path === location.pathname) return true;
+          /* Keep Campaigns active when viewing wrap/performance drill-through */
+          if (
+            s.path === "/campaigns" &&
+            (location.pathname.startsWith("/reports/campaign-wrap/") ||
+              location.pathname.startsWith("/reports/campaign-performance/"))
+          ) {
+            return true;
+          }
+          return false;
+        });
         const activeKey =
           (
             pathMatches.find((s) => s.navKey === activeSecondary) ??
@@ -368,14 +386,17 @@ export function LeftNav() {
           )?.navKey ?? null;
 
         return (
-          <div key={item.label} className="flex flex-col gap-1">
+          <div
+            key={item.label}
+            className={`flex flex-col w-full ${hasChildren && isOpen ? "gap-[5px]" : "gap-1"}`}
+          >
             <button
               type="button"
-              className="w-full text-left h-10 rounded-full transition-colors flex items-center px-4 gap-2 cursor-pointer"
+              className="w-full text-left h-10 rounded-full transition-colors flex items-center gap-2 cursor-pointer pl-4 pr-2 py-[6px]"
               style={{
                 background: isPrimaryActive
                   ? "var(--sidebar-accent)"
-                  : "var(--sidebar-panel)",
+                  : "transparent",
               }}
               onClick={() => {
                 if (hasChildren) toggleSection(item.label);
@@ -402,7 +423,7 @@ export function LeftNav() {
                 style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
               >
                 <div className="overflow-hidden">
-                  <div className="flex flex-col gap-[10px] pb-1">
+                  <div className="flex flex-col gap-[10px]">
                     {item.secondary!.map((sub) => {
                       const hasNested = !!(sub.children && sub.children.length > 0);
                       const nestedOpen = hasNested && expandedSecondary.has(sub.navKey);
@@ -412,12 +433,12 @@ export function LeftNav() {
                         <div key={sub.navKey} className="flex flex-col gap-[10px]">
                           <button
                             type="button"
-                            className="w-full text-left h-8 rounded-full transition-colors flex items-center gap-2 pr-2 cursor-pointer"
+                            className="w-full text-left h-8 rounded-full transition-colors flex items-center gap-2 pr-2 py-0.5 cursor-pointer"
                             style={{
                               paddingLeft: hasNested ? "20px" : sub.indent ? "48px" : "32px",
                               background: isSubActive
                                 ? "var(--sidebar-accent)"
-                                : "var(--sidebar-panel)",
+                                : "transparent",
                             }}
                             onClick={() => {
                               if (hasNested) {
@@ -430,7 +451,7 @@ export function LeftNav() {
                           >
                             {hasNested && <NavChevron open={nestedOpen} size={10} />}
                             <span
-                              className="flex-1 font-['Sarabun',sans-serif] text-[length:var(--text-base)] leading-[18px]"
+                              className="flex-1 font-['Sarabun',sans-serif] text-[14px] leading-[18px]"
                               style={{
                                 color: isSubActive
                                   ? "var(--sidebar-accent-foreground)"
@@ -443,10 +464,10 @@ export function LeftNav() {
                             {sub.showSparkles && <AiSparklesIcon />}
                             {sub.badge && (
                               <span
-                                className="size-4 rounded-full flex items-center justify-center text-white font-['Sarabun',sans-serif] text-[10px] leading-[10px] shrink-0"
+                                className="size-4 min-w-4 rounded-full flex items-center justify-center text-white font-['Sarabun',sans-serif] text-[10px] leading-[10px] shrink-0 px-1"
                                 style={{
                                   background: "var(--badge-count)",
-                                  fontWeight: "var(--font-weight-medium)",
+                                  fontWeight: "var(--font-weight-normal)",
                                 }}
                               >
                                 {sub.badge.count}
@@ -467,12 +488,12 @@ export function LeftNav() {
                                       <button
                                         key={child.navKey}
                                         type="button"
-                                        className="w-full text-left h-8 rounded-full transition-colors flex items-center pr-2 cursor-pointer"
+                                        className="w-full text-left h-8 rounded-full transition-colors flex items-center pr-2 py-0.5 cursor-pointer"
                                         style={{
                                           paddingLeft: "48px",
                                           background: isChildActive
                                             ? "var(--sidebar-accent)"
-                                            : "var(--sidebar-panel)",
+                                            : "transparent",
                                         }}
                                         onClick={() => {
                                           if (!child.path) return;
@@ -480,7 +501,7 @@ export function LeftNav() {
                                         }}
                                       >
                                         <span
-                                          className="flex-1 font-['Sarabun',sans-serif] text-[length:var(--text-base)] leading-[18px]"
+                                          className="flex-1 font-['Sarabun',sans-serif] text-[14px] leading-[18px]"
                                           style={{
                                             color: isChildActive
                                               ? "var(--sidebar-accent-foreground)"

@@ -312,21 +312,21 @@ export function MoreReports() {
       </div>
 
       {/* Search & Category Filter */}
-      <div className="flex items-center gap-[10px] flex-wrap">
+      <div className="flex items-center gap-[8px] flex-wrap">
         <div
           className="flex items-center gap-[8px] h-[40px] px-[12px] py-[7px] rounded-[var(--radius)] w-[246px]"
-          style={{ borderWidth: "1px", borderStyle: "solid", borderColor: "var(--border)" }}
+          style={{ borderWidth: "1px", borderStyle: "solid", borderColor: "var(--border-interactive)", background: "transparent" }}
         >
           <Search
             size={16}
-            style={{ color: "var(--muted-foreground)", flexShrink: 0 }}
+            style={{ color: "var(--icon-default)", flexShrink: 0 }}
           />
           <input
             type="text"
             placeholder="Search Name, Description"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1 bg-transparent border-none outline-none font-['Sarabun',sans-serif] text-[14px] leading-[18px] placeholder:opacity-50"
+            className="flex-1 bg-transparent border-none outline-none font-['Sarabun',sans-serif] text-[14px] leading-[18px]"
             style={{
               color: "var(--foreground)",
               fontWeight: "var(--font-weight-normal)",
@@ -338,13 +338,14 @@ export function MoreReports() {
           <button
             className="h-[40px] px-[16px] rounded-[var(--radius-button)] flex items-center gap-[8px] cursor-pointer font-['Sarabun',sans-serif] text-[14px] leading-[18px]"
             style={{
-              background: selectedCategories.length > 0
-                ? "var(--sidebar-accent)"
-                : "var(--muted)",
+              background: "var(--filter-button-bg)",
+              border: selectedCategories.length > 0
+                ? "1px solid var(--accent)"
+                : "1px solid var(--filter-button-border)",
               color: selectedCategories.length > 0
-                ? "var(--sidebar-accent-foreground)"
-                : "var(--foreground)",
-              fontWeight: "var(--font-weight-medium)",
+                ? "var(--accent)"
+                : "var(--filter-button-fg)",
+              fontWeight: 600,
             }}
             onClick={() => setShowCategoryFilter((v) => !v)}
           >
@@ -353,10 +354,8 @@ export function MoreReports() {
               <span
                 className="font-['Sarabun',sans-serif] text-[14px] leading-[18px] flex items-center gap-[4px]"
                 style={{
-                  color: selectedCategories.length > 0
-                    ? "var(--sidebar-accent-foreground)"
-                    : "var(--accent)",
-                  fontWeight: "var(--font-weight-medium)",
+                  color: "var(--accent)",
+                  fontWeight: 600,
                 }}
               >
                 · {selectedCategories.length}

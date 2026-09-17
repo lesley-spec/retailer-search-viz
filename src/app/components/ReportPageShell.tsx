@@ -1,4 +1,5 @@
-import { type ReactNode } from "react";
+import { type ComponentProps, type ReactNode } from "react";
+import { Link } from "react-router";
 
 /* ─── Shared tokens for all report pages ─── */
 
@@ -27,14 +28,27 @@ export const chartTokens = {
   gridStroke: "var(--border)",
   gridDash: "3 3",
   legendStyle: { fontFamily: "'Sarabun', sans-serif", fontSize: "11px", color: "var(--muted-foreground)" },
+  /** Styleguide V2 chart / status fills */
+  series: ["var(--chart-1)", "var(--chart-3)", "var(--accent)", "var(--chart-4)", "var(--chart-2)"],
+  primary: "var(--chart-1)",
+  secondary: "var(--chart-3)",
+  accent: "var(--accent)",
+  success: "var(--success-default)",
+  successBg: "var(--success-bg)",
+  successBorder: "var(--success-border)",
+  error: "var(--error-default)",
+  errorBg: "var(--error-bg)",
+  errorBorder: "var(--error-border)",
+  caution: "var(--caution)",
+  cautionBg: "var(--caution-bg)",
 };
 
-/* ─── Search Input ─── */
+/* ─── Search Input (styleguide: border-interactive, 8px radius, 40px) ─── */
 export function ReportSearchInput({
   value,
   onChange,
   placeholder = "Search...",
-  width = "260px",
+  width = "246px",
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -43,20 +57,21 @@ export function ReportSearchInput({
 }) {
   return (
     <div
-      className="flex gap-[8px] h-[36px] items-center px-[10px] bg-card"
+      className="flex h-[40px] items-center gap-[8px] px-[12px]"
       style={{
         borderRadius: "var(--radius)",
-        border: "1px solid var(--border)",
+        border: "1px solid var(--border-interactive)",
         width,
+        background: "transparent",
       }}
     >
-      <svg className="size-[14px] shrink-0" fill="none" viewBox="0 0 16 16">
-        <circle cx="7" cy="7" r="5.5" stroke="var(--muted-foreground)" strokeWidth="1.5" />
-        <path d="M11 11L14.5 14.5" stroke="var(--muted-foreground)" strokeWidth="1.5" strokeLinecap="round" />
+      <svg className="size-[16px] shrink-0" fill="none" viewBox="0 0 16 16" aria-hidden>
+        <circle cx="7" cy="7" r="5.5" stroke="var(--icon-default)" strokeWidth="1.5" />
+        <path d="M11 11L14.5 14.5" stroke="var(--icon-default)" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
       <input
-        className="flex-1 bg-transparent outline-none font-['Sarabun',sans-serif] text-foreground placeholder:text-muted-foreground"
-        style={{ fontSize: "var(--text-base)", fontWeight: 400 }}
+        className="min-w-0 flex-1 bg-transparent outline-none font-['Sarabun',sans-serif] text-foreground placeholder:text-[color:var(--text-subdued)]"
+        style={{ fontSize: "14px", fontWeight: 400, lineHeight: "18px" }}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -65,7 +80,35 @@ export function ReportSearchInput({
   );
 }
 
-/* ─── Filter Select ─── */
+/* ─── Filter Button / Select (styleguide: pill, filled, no stroke) ─── */
+export function ReportFilterButton({
+  children,
+  className = "",
+  active = false,
+  ...props
+}: ComponentProps<"button"> & { active?: boolean }) {
+  return (
+    <button
+      type="button"
+      className={`inline-flex h-[40px] shrink-0 items-center gap-[8px] px-[16px] font-['Sarabun',sans-serif] transition-colors ${className}`}
+      style={{
+        borderRadius: "var(--radius-button)",
+        border: active
+          ? "1px solid var(--accent)"
+          : "1px solid var(--filter-button-border)",
+        background: active ? "var(--filter-button-bg)" : "var(--filter-button-bg)",
+        color: active ? "var(--accent)" : "var(--filter-button-fg)",
+        fontSize: "14px",
+        fontWeight: 600,
+        lineHeight: "18px",
+      }}
+      {...props}
+    >
+      {children}
+    </button>
+  );
+}
+
 export function ReportSelect({
   value,
   onChange,
@@ -76,23 +119,42 @@ export function ReportSelect({
   options: { value: string; label: string }[];
 }) {
   return (
-    <select
-      className="h-[36px] px-[14px] bg-card font-['Sarabun',sans-serif] text-foreground cursor-pointer"
-      style={{
-        borderRadius: "var(--radius)",
-        border: "1px solid var(--border)",
-        fontSize: "var(--text-base)",
-        fontWeight: 600,
-      }}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-    >
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+    <div className="relative inline-flex h-[40px] shrink-0 items-center">
+      <select
+        className="h-[40px] cursor-pointer appearance-none pr-[36px] pl-[16px] font-['Sarabun',sans-serif] outline-none"
+        style={{
+          borderRadius: "var(--radius-button)",
+          border: "1px solid var(--filter-button-border)",
+          background: "var(--filter-button-bg)",
+          color: "var(--filter-button-fg)",
+          fontSize: "14px",
+          fontWeight: 600,
+          lineHeight: "18px",
+        }}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <svg
+        className="pointer-events-none absolute right-[14px] size-[12px]"
+        viewBox="0 0 12 12"
+        fill="none"
+        aria-hidden
+      >
+        <path
+          d="M2.5 4.5L6 8L9.5 4.5"
+          stroke="var(--filter-button-fg)"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
   );
 }
 
@@ -209,13 +271,7 @@ export function ReportTableCard({
   children: ReactNode;
 }) {
   return (
-    <div
-      className="w-full bg-card overflow-hidden"
-      style={{
-        borderRadius: "var(--radius)",
-        border: "1px solid var(--border)",
-      }}
-    >
+    <div className="w-full overflow-hidden">
       <div
         className="flex items-center justify-between px-[20px] py-[14px]"
         style={{ borderBottom: "1px solid var(--border)" }}
@@ -285,25 +341,59 @@ export function Td({
 }
 
 /* ─── Page Shell ─── */
+export type ReportBreadcrumb = {
+  label: string;
+  to?: string;
+};
+
 export function ReportPageShell({
   title,
   subtitle,
+  breadcrumbs,
   actions,
   children,
 }: {
   title: string;
   subtitle?: string;
+  breadcrumbs?: ReportBreadcrumb[];
   actions?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-[20px] px-[24px] py-[24px] w-full">
-      {/* Header */}
-      <div className="flex items-start justify-between w-full">
-        <div className="flex flex-col gap-[4px]">
+      {/* Table Layout Heading — breadcrumbs 4px above title (Styleguide V2) */}
+      <div className="flex items-start justify-between gap-[24px] w-full">
+        <div className="flex min-w-0 flex-col gap-[4px]">
+          {breadcrumbs && breadcrumbs.length > 0 && (
+            <nav
+              aria-label="Breadcrumb"
+              className="flex flex-wrap items-start gap-[4px] font-['Sarabun',sans-serif] text-[14px] leading-[18px] text-muted-foreground"
+            >
+              {breadcrumbs.map((crumb, i) => {
+                const isLast = i === breadcrumbs.length - 1;
+                return (
+                  <span key={`${crumb.label}-${i}`} className="inline-flex items-start gap-[4px]">
+                    {crumb.to && !isLast ? (
+                      <Link
+                        to={crumb.to}
+                        className="text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        {crumb.label}
+                      </Link>
+                    ) : (
+                      <span className={isLast ? "text-muted-foreground" : undefined}>
+                        {crumb.label}
+                      </span>
+                    )}
+                    {!isLast && <span aria-hidden="true">/</span>}
+                  </span>
+                );
+              })}
+            </nav>
+          )}
           <h1
-            className="text-foreground font-['Sarabun',sans-serif]"
-            style={{ fontWeight: 700, fontSize: "var(--text-xl)", lineHeight: 1.3 }}
+            className="text-foreground font-['Sarabun',sans-serif] capitalize"
+            style={{ fontWeight: 700, fontSize: "24px", lineHeight: "33px" }}
           >
             {title}
           </h1>
@@ -316,7 +406,7 @@ export function ReportPageShell({
             </span>
           )}
         </div>
-        {actions && <div className="flex items-center gap-[10px]">{actions}</div>}
+        {actions && <div className="flex shrink-0 items-center gap-[10px]">{actions}</div>}
       </div>
       {children}
     </div>

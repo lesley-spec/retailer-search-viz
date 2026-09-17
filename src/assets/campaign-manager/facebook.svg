@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="facebook">
+<g clip-path="url(#clip0_0_7)">
+<path d="M0 2C0 0.895431 0.895431 0 2 0H14C15.1046 0 16 0.895431 16 2V14C16 15.1046 15.1046 16 14 16H2C0.895431 16 0 15.1046 0 14V2Z" fill="#1877F2"/>
+<path id="Vector" d="M10.032 5.32533H11.2005V3.29013C10.9989 3.2624 10.3056 3.2 9.49813 3.2C7.81333 3.2 6.6592 4.25973 6.6592 6.20747V8H4.8V10.2752H6.6592V16H8.93867V10.2757H10.7227L11.0059 8.00053H8.93813V6.43307C8.93867 5.77547 9.11573 5.32533 10.032 5.32533Z" fill="white"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_7">
+<path d="M0 2C0 0.895431 0.895431 0 2 0H14C15.1046 0 16 0.895431 16 2V14C16 15.1046 15.1046 16 14 16H2C0.895431 16 0 15.1046 0 14V2Z" fill="white"/>
+</clipPath>
+</defs>
+</svg>

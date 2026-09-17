@@ -46,6 +46,8 @@ import { DashboardDigestPage } from "./pages/DashboardDigestPage";
 import { DashboardRadarPage } from "./pages/DashboardRadarPage";
 import { DashboardCommandPage } from "./pages/DashboardCommandPage";
 import { AiNarrativeReportPage } from "./pages/AiNarrativeReportPage";
+import { CampaignWrapReportPage } from "./pages/CampaignWrapReportPage";
+import { CampaignPerformanceReportPage } from "./pages/CampaignPerformanceReportPage";
 
 export const router = createHashRouter([
   {
@@ -54,6 +56,8 @@ export const router = createHashRouter([
     children: [
       { index: true, Component: DashboardPage },
       { path: "reports/ai-narrative", Component: AiNarrativeReportPage },
+      { path: "reports/campaign-wrap/:campaignId", Component: CampaignWrapReportPage },
+      { path: "reports/campaign-performance/:campaignId", Component: CampaignPerformanceReportPage },
       { path: "dashboard/digest", Component: DashboardDigestPage },
       { path: "dashboard/radar", Component: DashboardRadarPage },
       { path: "dashboard/command", Component: DashboardCommandPage },
