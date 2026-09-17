@@ -16,6 +16,13 @@
   --text-lg: 1.125rem; /* 18px - h3 */
   --text-base: 0.875rem; /* 14px - h4, p */
   --text-sm: 0.75rem; /* 12px - label */
+
+  /* Styleguide V2 typography aliases */
+  --typography-font-family-font-family: 'Sarabun', sans-serif;
+  --typography-font-size-secondary-field-label: 14px;
+  --typography-line-height-secondary-field-label: 18px;
+  --typography-font-size-subheader: 18px;
+  --typography-line-height-subheader: 23px;
   
   /* Font Weights */
   --font-weight-medium: 600;
@@ -135,7 +142,7 @@
      ======================================== */
   --background: #FFFFFF;
   --foreground: #25282F;
-  --card: #FFFFFF;
+  --card: var(--background-on-surface);
   --card-foreground: #25282F;
   --popover: rgba(0, 0, 0, 0);
   --popover-foreground: #25282F;
@@ -149,10 +156,14 @@
   --accent-foreground: #FFFFFF;
   --destructive: #FFDEDE;
   --destructive-foreground: #550D1E;
-  --border: #CACFD3;
+  --border: var(--border-default);
   --input: rgba(0, 0, 0, 0);
   --input-background: rgba(0, 0, 0, 0);
   --ring: #006ECA;
+
+  /* Styleguide V2 Figma aliases (light / dark via upstream tokens) */
+  --color-border-border-default: var(--border-default);
+  --color-background-background-on-surface: var(--background-on-surface);
   
   /* ========================================
      ELEVATION & SHADOWS
@@ -162,18 +173,21 @@
   --elevation-md: 0px 4px 6px rgba(0, 0, 0, 0.1);
   --elevation-lg: 0px 10px 15px rgba(0, 0, 0, 0.1);
   --elevation-xl: 0px 20px 25px rgba(0, 0, 0, 0.15);
+  /* Styleguide V2 Card / Widget Selection Card have no drop shadow */
+  --elevation-card: none;
   
   /* ========================================
-     BORDER RADIUS
+     BORDER RADIUS — Styleguide V2 space/radius/*
      ======================================== */
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 6px;
-  --radius: 8px; /* default */
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --card-radius: 8px; /* space/radius/card-radius */
+  --radius: var(--card-radius); /* surface / widget default */
+  --radius-lg: 8px;
+  --radius-xl: 16px; /* space/radius/page-radius */
   --radius-2xl: 24px;
-  --radius-button: 9999px; /* fully rounded */
+  --radius-button: 9999px; /* space/radius/button-radius (VNext) */
   --radius-checkbox: 3px;
   
   /* ========================================
@@ -372,11 +386,11 @@
   /* ========================================
      SEMANTIC ALIASES (for existing code)
      ======================================== */
-  --background: #121212;
+  --background: #18191D;
   --foreground: #FFFFFF;
-  --card: #121212;
+  --card: var(--background-on-surface);
   --card-foreground: #FFFFFF;
-  --popover: #121212;
+  --popover: var(--background-on-surface);
   --popover-foreground: #FFFFFF;
   --primary: #FFFFFF;
   --primary-foreground: #121212;
@@ -388,7 +402,7 @@
   --accent-foreground: #FFFFFF;
   --destructive: #C81426;
   --destructive-foreground: #FFDEDE;
-  --border: #949494;
+  --border: var(--border-default);
   --input: rgba(0, 0, 0, 0);
   --ring: #006ECA;
   
@@ -494,6 +508,8 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-border-interactive: var(--border-interactive);
+  --color-border-border-default: var(--border-default);
+  --color-background-background-on-surface: var(--background-on-surface);
   --color-filter-button-bg: var(--filter-button-bg);
   --color-filter-button-fg: var(--filter-button-fg);
   --color-input: var(--input);

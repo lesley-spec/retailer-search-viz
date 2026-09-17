@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ReportPageShell, chartTokens } from "../components/ReportPageShell";
+import { ReportPageShell, chartTokens, surfaceCardStyle, widgetTitleStyle } from "../components/ReportPageShell";
 import { Button } from "../components/ui/button";
 import { canOpenWrap, COMPLETED_CAMPAIGN_LISTING, getCampaignReport } from "./campaignReportData";
 import { useProgram } from "../programContext";
@@ -52,11 +52,8 @@ function Section({
 
 function ChartCard({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div
-      className="bg-card p-[14px]"
-      style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}
-    >
-      <div className="mb-[10px] font-['Sarabun',sans-serif] text-muted-foreground" style={{ fontSize: 12 }}>
+    <div className="p-[14px]" style={surfaceCardStyle}>
+      <div className="mb-[10px] text-foreground" style={widgetTitleStyle}>
         {label}
       </div>
       {children}
@@ -183,7 +180,7 @@ export function CampaignPerformanceReportPage() {
               className="bg-card p-[14px]"
               style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}
             >
-              <div className="font-['Sarabun',sans-serif] text-muted-foreground" style={{ fontSize: 12 }}>
+              <div className="text-foreground" style={widgetTitleStyle}>
                 {k.label}
               </div>
               <div

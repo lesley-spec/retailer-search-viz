@@ -9,6 +9,7 @@ import {
 import { useNavigate } from "react-router";
 import svgPaths from "../../imports/svg-t747lx98vt";
 import { DateRangePicker, type DateRange } from "./DateRangePicker";
+import { widgetTitleStyle } from "./ReportPageShell";
 
 const FONT = "'Sarabun', sans-serif";
 
@@ -1113,7 +1114,7 @@ function CanvasWidget({
         className="flex items-center justify-between px-[12px] py-[8px] shrink-0 cursor-move"
         style={{ borderBottom: "1px solid var(--border)" }}
       >
-        <span style={{ fontFamily: FONT, fontSize: "var(--text-base)", fontWeight: 600, color: "var(--foreground)" }}>{widget.title}</span>
+        <span style={{ ...widgetTitleStyle, color: "var(--foreground)" }}>{widget.title}</span>
         <div className="flex items-center gap-[6px]">
           {/* Size badge shown during resize */}
           {isResizing && (

@@ -13,7 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ReportPageShell, chartTokens } from "../components/ReportPageShell";
+import { ReportPageShell, chartTokens, surfaceCardStyle, widgetTitleStyle } from "../components/ReportPageShell";
 import { Skeleton } from "../components/ui/skeleton";
 import {
   isNavReportPinned,
@@ -148,11 +148,8 @@ function ChartCard({
   children: ReactNode;
 }) {
   return (
-    <div
-      className="bg-card p-[14px]"
-      style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}
-    >
-      <div className="mb-[4px] font-['Sarabun',sans-serif] text-muted-foreground" style={{ fontSize: 12 }}>
+    <div className="p-[14px]" style={surfaceCardStyle}>
+      <div className="mb-[4px] text-foreground" style={widgetTitleStyle}>
         {label}
       </div>
       {note && (
@@ -210,8 +207,7 @@ function InsightList({
       }}
     >
       <div
-        className="font-['Sarabun',sans-serif] text-[11px] tracking-[0.4px]"
-        style={{ color: styles.color, fontWeight: 600 }}
+        style={{ ...widgetTitleStyle, color: styles.color }}
       >
         {title}
       </div>
@@ -523,7 +519,7 @@ export function CampaignWrapReportPage() {
                     className="bg-card p-[14px]"
                     style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}
                   >
-                    <div className="font-['Sarabun',sans-serif] text-muted-foreground" style={{ fontSize: 12 }}>
+                    <div className="text-foreground" style={widgetTitleStyle}>
                       {k.label}
                     </div>
                     <div
@@ -569,7 +565,7 @@ export function CampaignWrapReportPage() {
                       className="bg-card px-[12px] py-[10px]"
                       style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}
                     >
-                      <div className="font-['Sarabun',sans-serif] text-muted-foreground" style={{ fontSize: 11 }}>
+                      <div className="text-foreground" style={widgetTitleStyle}>
                         {item.label}
                       </div>
                       <div

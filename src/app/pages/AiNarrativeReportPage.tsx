@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ReportPageShell, chartTokens } from "../components/ReportPageShell";
+import { ReportPageShell, chartTokens, surfaceCardStyle, widgetTitleStyle } from "../components/ReportPageShell";
 import { Skeleton } from "../components/ui/skeleton";
 import {
   AI_NARRATIVE_PIN,
@@ -366,7 +366,7 @@ export function AiNarrativeReportPage() {
                   className="bg-card p-[14px]"
                   style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}
                 >
-                  <div className="font-['Sarabun',sans-serif] text-muted-foreground" style={{ fontSize: 12 }}>
+                  <div className="text-foreground" style={widgetTitleStyle}>
                     {k.label}
                   </div>
                   <div
@@ -939,11 +939,8 @@ function Section({
 
 function ChartCard({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div
-      className="bg-card p-[14px]"
-      style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}
-    >
-      <div className="font-['Sarabun',sans-serif] text-muted-foreground mb-[10px]" style={{ fontSize: 12 }}>
+    <div className="p-[14px]" style={surfaceCardStyle}>
+      <div className="mb-[10px] text-foreground" style={widgetTitleStyle}>
         {label}
       </div>
       {children}

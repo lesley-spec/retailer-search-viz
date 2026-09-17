@@ -30,6 +30,7 @@ import {
 import { CHART_TYPES, getChartType, type ChartTypeDef } from "../data-lab/chart-types";
 import { ResolvedChip, FieldTypeBadge, FiltersNotAppliedPill, ModelDot, TopLevelFilterPill } from "../data-lab/chips";
 import { TEMPLATES, getTemplate, type WorkbookTemplate, type WidgetSeed } from "../data-lab/templates";
+import { widgetTitleStyle } from "./ReportPageShell";
 
 const FONT = "'Sarabun', sans-serif";
 
@@ -961,7 +962,7 @@ export function DataLabWorkbook({ templateId }: { templateId?: string }) {
                       style={{ borderBottom: "1px solid var(--border)" }}
                     >
                       <div className="flex items-center gap-[10px]">
-                        <span style={{ fontFamily: FONT, fontSize: "var(--text-base)", fontWeight: 600, color: "var(--foreground)" }}>
+                        <span style={{ ...widgetTitleStyle, color: "var(--foreground)" }}>
                           {w.title}
                         </span>
                         <span className="inline-flex items-center gap-[4px]">

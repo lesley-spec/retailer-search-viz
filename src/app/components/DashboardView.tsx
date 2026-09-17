@@ -13,6 +13,7 @@ import {
   Cell,
 } from "recharts";
 import { PartnerSlideout } from "./PartnerSlideout";
+import { widgetTitleStyle } from "./ReportPageShell";
 
 /* ─────────────────────── Mock Data ─────────────────────── */
 
@@ -227,10 +228,7 @@ export function DashboardView() {
             className="flex-1 flex flex-col gap-[6px] p-[16px] bg-card"
             style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}
           >
-            <span
-              className="font-['Sarabun',sans-serif] text-muted-foreground"
-              style={{ fontSize: "var(--text-sm)", fontWeight: "var(--font-weight-normal)", lineHeight: "15px" }}
-            >
+            <span className="text-foreground" style={widgetTitleStyle}>
               {stat.label}
             </span>
             <span
@@ -296,10 +294,7 @@ export function DashboardView() {
               className="flex-[2] bg-card p-[24px]"
               style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}
             >
-              <span
-                className="font-['Sarabun',sans-serif] text-foreground block mb-[16px]"
-                style={{ fontWeight: "var(--font-weight-medium)", fontSize: "var(--text-base)", lineHeight: "18px" }}
-              >
+              <span className="text-foreground block mb-[16px]" style={widgetTitleStyle}>
                 Revenue Trend by Partner Tier
               </span>
               <ResponsiveContainer width="100%" height={260}>
@@ -335,10 +330,7 @@ export function DashboardView() {
               className="flex-1 bg-card p-[24px]"
               style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}
             >
-              <span
-                className="font-['Sarabun',sans-serif] text-foreground block mb-[16px]"
-                style={{ fontWeight: "var(--font-weight-medium)", fontSize: "var(--text-base)", lineHeight: "18px" }}
-              >
+              <span className="text-foreground block mb-[16px]" style={widgetTitleStyle}>
                 Revenue by Partner
               </span>
               <ResponsiveContainer width="100%" height={260}>
@@ -384,10 +376,7 @@ export function DashboardView() {
               className="flex items-center justify-between px-[20px] py-[16px]"
               style={{ borderBottom: "1px solid var(--border)" }}
             >
-              <span
-                className="font-['Sarabun',sans-serif] text-foreground"
-                style={{ fontWeight: "var(--font-weight-medium)", fontSize: "var(--text-base)", lineHeight: "18px" }}
-              >
+              <span className="text-foreground" style={widgetTitleStyle}>
                 Top Performing Partners
               </span>
               <span
@@ -549,10 +538,7 @@ export function DashboardView() {
               className="flex items-center justify-between px-[20px] py-[16px]"
               style={{ borderBottom: "1px solid var(--border)" }}
             >
-              <span
-                className="font-['Sarabun',sans-serif] text-foreground"
-                style={{ fontWeight: "var(--font-weight-medium)", fontSize: "var(--text-base)", lineHeight: "18px" }}
-              >
+              <span className="text-foreground" style={widgetTitleStyle}>
                 Partners Needing Outreach
               </span>
             </div>
@@ -677,10 +663,7 @@ export function DashboardView() {
             className="w-full bg-card p-[20px]"
             style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}
           >
-            <span
-              className="font-['Sarabun',sans-serif] text-foreground block mb-[12px]"
-              style={{ fontWeight: "var(--font-weight-medium)", fontSize: "var(--text-base)" }}
-            >
+            <span className="text-foreground block mb-[12px]" style={widgetTitleStyle}>
               Recommended Actions
             </span>
             <div className="flex flex-col gap-[10px]">

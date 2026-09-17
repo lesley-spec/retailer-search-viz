@@ -23,6 +23,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Button } from "./ui/button";
+import { widgetTitleStyle } from "./ReportPageShell";
 
 /* ──────────────────────────────── Mock Data ──────────────────────────────── */
 
@@ -218,10 +219,7 @@ export function PayoutDashboard() {
               className="border border-border rounded-[var(--radius)] bg-card p-5 flex flex-col gap-3"
             >
               <div className="flex items-center justify-between">
-                <span
-                  className="font-['Sarabun',sans-serif] text-[length:var(--text-sm)] text-muted-foreground"
-                  style={{ fontWeight: "var(--font-weight-medium)" }}
-                >
+                <span className="text-foreground" style={widgetTitleStyle}>
                   {kpi.label}
                 </span>
                 <div
@@ -268,7 +266,7 @@ export function PayoutDashboard() {
           <div className="flex items-center justify-between p-4 border-b border-border">
             <div className="flex items-center gap-2">
               <TrendingUp className="size-4" style={{ color: "var(--accent)" }} />
-              <h3 className="text-foreground font-['Sarabun',sans-serif]">Payout Trend</h3>
+              <h3 className="text-foreground m-0" style={widgetTitleStyle}>Payout Trend</h3>
             </div>
             <div className="flex border border-border rounded-[var(--radius)] overflow-hidden">
               {["7D", "30D", "90D", "1Y"].map((range) => (
@@ -347,7 +345,7 @@ export function PayoutDashboard() {
           <div className="flex items-center justify-between p-4 border-b border-border">
             <div className="flex items-center gap-2">
               <Users className="size-4" style={{ color: "var(--accent)" }} />
-              <h3 className="text-foreground font-['Sarabun',sans-serif]">By Partner</h3>
+              <h3 className="text-foreground m-0" style={widgetTitleStyle}>By Partner</h3>
             </div>
           </div>
           <div className="p-5">
@@ -401,7 +399,7 @@ export function PayoutDashboard() {
       {/* ─── Recent Payouts Table ─── */}
       <div className="border border-border rounded-[var(--radius)] bg-card overflow-hidden mb-6">
         <div className="flex items-center justify-between p-4 border-b border-border">
-          <h3 className="text-foreground font-['Sarabun',sans-serif]">Recent Payouts</h3>
+          <h3 className="text-foreground m-0" style={widgetTitleStyle}>Recent Payouts</h3>
           <div className="flex items-center gap-1">
             {(["All", "Completed", "Pending", "Failed"] as const).map((filter) => (
               <button
@@ -503,7 +501,7 @@ export function PayoutDashboard() {
           <div className="flex items-center justify-between p-4 border-b border-border">
             <div className="flex items-center gap-2">
               <CalendarDays className="size-4" style={{ color: "var(--accent)" }} />
-              <h3 className="text-foreground font-['Sarabun',sans-serif]">Upcoming Payments</h3>
+              <h3 className="text-foreground m-0" style={widgetTitleStyle}>Upcoming Payments</h3>
             </div>
             <Button variant="outline" size="sm">
               Schedule Payment
@@ -550,7 +548,7 @@ export function PayoutDashboard() {
         <div className="col-span-2 border border-border rounded-[var(--radius)] bg-card overflow-hidden">
           <div className="flex items-center gap-2 p-4 border-b border-border">
             <CalendarDays className="size-4" style={{ color: "var(--accent)" }} />
-            <h3 className="text-foreground font-['Sarabun',sans-serif]">Payout Schedule</h3>
+            <h3 className="text-foreground m-0" style={widgetTitleStyle}>Payout Schedule</h3>
           </div>
           <div className="p-5 flex flex-col gap-5">
             {scheduleItems.map((item, i) => (

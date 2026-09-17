@@ -4,7 +4,7 @@ import {
   Tooltip, ResponsiveContainer, Cell,
 } from "recharts";
 import { useNavigate } from "react-router";
-import { chartTokens, ReportSearchInput, ReportFilterButton } from "./ReportPageShell";
+import { chartTokens, ReportSearchInput, ReportFilterButton, widgetTitleStyle } from "./ReportPageShell";
 import { PartnerSlideout } from "./PartnerSlideout";
 
 /* ═══════════════════════════════════════════════════════════
@@ -223,7 +223,7 @@ export function ReportsLibrary() {
             style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}
           >
             <span className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: k.positive ? "var(--chart-1)" : "var(--destructive-foreground)" }} />
-            <span style={{ fontFamily: FONT, fontSize: "var(--text-sm)", fontWeight: 400, color: "var(--muted-foreground)" }}>{k.label}</span>
+            <span style={{ ...widgetTitleStyle, color: "var(--foreground)" }}>{k.label}</span>
             <div className="flex items-end gap-[8px]">
               <span style={{ fontFamily: FONT, fontSize: "var(--text-lg)", fontWeight: 700, lineHeight: "1.1", color: "var(--foreground)" }}>{k.value}</span>
               <span style={{ fontFamily: FONT, fontSize: "var(--text-sm)", fontWeight: 600, color: k.positive ? "var(--positive)" : "var(--negative)" }}>
@@ -275,7 +275,7 @@ export function ReportsLibrary() {
             {/* Revenue over time (2/3) */}
             <div className="col-span-2 bg-card" style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}>
               <div className="px-[16px] py-[12px]" style={{ borderBottom: "1px solid var(--border)" }}>
-                <span style={{ fontFamily: FONT, fontWeight: 600, fontSize: "var(--text-base)", color: "var(--foreground)" }}>Revenue & Clicks — Last 12 Weeks</span>
+                <span style={{ ...widgetTitleStyle, color: "var(--foreground)" }}>Revenue & Clicks — Last 12 Weeks</span>
               </div>
               <div className="px-[8px] py-[12px]" style={{ height: 260 }}>
                 <ResponsiveContainer width="100%" height="100%">
@@ -308,7 +308,7 @@ export function ReportsLibrary() {
             {/* Revenue by partner type (1/3) */}
             <div className="col-span-1 bg-card" style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}>
               <div className="px-[16px] py-[12px]" style={{ borderBottom: "1px solid var(--border)" }}>
-                <span style={{ fontFamily: FONT, fontWeight: 600, fontSize: "var(--text-base)", color: "var(--foreground)" }}>Revenue by Partner Type</span>
+                <span style={{ ...widgetTitleStyle, color: "var(--foreground)" }}>Revenue by Partner Type</span>
               </div>
               <div className="px-[8px] py-[12px]" style={{ height: 260 }}>
                 <ResponsiveContainer width="100%" height="100%">
@@ -334,7 +334,7 @@ export function ReportsLibrary() {
             {/* Top 5 Partners table (2/3) */}
             <div className="col-span-2 overflow-hidden">
               <div className="flex items-center justify-between px-[16px] py-[12px]" style={{ borderBottom: "1px solid var(--border)" }}>
-                <span style={{ fontFamily: FONT, fontWeight: 600, fontSize: "var(--text-base)", color: "var(--foreground)" }}>Top Partners by Revenue</span>
+                <span style={{ ...widgetTitleStyle, color: "var(--foreground)" }}>Top Partners by Revenue</span>
                 <button
                   className="cursor-pointer"
                   style={{ fontFamily: FONT, fontSize: "var(--text-sm)", fontWeight: 600, color: "var(--accent)", background: "none", border: "none" }}
@@ -388,7 +388,7 @@ export function ReportsLibrary() {
               {/* Fastest growing */}
               <div className="bg-card p-[16px] flex flex-col gap-[6px] relative overflow-hidden" style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}>
                 <span className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: "var(--positive)" }} />
-                <span style={{ fontFamily: FONT, fontSize: "var(--text-sm)", fontWeight: 400, color: "var(--muted-foreground)" }}>Fastest Growing Partner</span>
+                <span style={{ ...widgetTitleStyle, color: "var(--foreground)" }}>Fastest Growing Partner</span>
                 <button className="self-start cursor-pointer hover:underline" style={{ fontFamily: FONT, fontSize: "var(--text-base)", fontWeight: 700, color: "var(--accent)", background: "none", border: "none", padding: 0 }} onClick={() => setSlideoutPartner(topGrower.name)}>{topGrower.name}</button>
                 <span style={{ fontFamily: FONT, fontSize: "var(--text-sm)", fontWeight: 600, color: "var(--positive)" }}>+{topGrower.revenueChange}% revenue growth</span>
                 <span style={{ fontFamily: FONT, fontSize: "var(--text-sm)", fontWeight: 400, color: "var(--muted-foreground)" }}>{fmtCurrency(topGrower.revenue)} revenue · {topGrower.convRate}% conv. rate</span>
@@ -406,7 +406,7 @@ export function ReportsLibrary() {
               {topDecliner && (
                 <div className="bg-card p-[16px] flex flex-col gap-[6px] relative overflow-hidden" style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}>
                   <span className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: "var(--destructive-foreground)" }} />
-                  <span style={{ fontFamily: FONT, fontSize: "var(--text-sm)", fontWeight: 400, color: "var(--muted-foreground)" }}>Needs Attention</span>
+                  <span style={{ ...widgetTitleStyle, color: "var(--foreground)" }}>Needs Attention</span>
                   <button className="self-start cursor-pointer hover:underline" style={{ fontFamily: FONT, fontSize: "var(--text-base)", fontWeight: 700, color: "var(--accent)", background: "none", border: "none", padding: 0 }} onClick={() => setSlideoutPartner(topDecliner.name)}>{topDecliner.name}</button>
                   <span style={{ fontFamily: FONT, fontSize: "var(--text-sm)", fontWeight: 600, color: "var(--destructive-foreground)" }}>{topDecliner.revenueChange}% revenue decline</span>
                   <span style={{ fontFamily: FONT, fontSize: "var(--text-sm)", fontWeight: 400, color: "var(--muted-foreground)" }}>{fmtCurrency(topDecliner.revenue)} revenue · {topDecliner.tier} tier</span>
@@ -422,7 +422,7 @@ export function ReportsLibrary() {
               {/* Program milestone */}
               <div className="bg-card p-[16px] flex flex-col gap-[6px] relative overflow-hidden" style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}>
                 <span className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: "var(--accent)" }} />
-                <span style={{ fontFamily: FONT, fontSize: "var(--text-sm)", fontWeight: 400, color: "var(--muted-foreground)" }}>Program Health</span>
+                <span style={{ ...widgetTitleStyle, color: "var(--foreground)" }}>Program Health</span>
                 <span style={{ fontFamily: FONT, fontSize: "var(--text-base)", fontWeight: 700, color: "var(--foreground)" }}>{PARTNERS.length} Active Partners</span>
                 <span style={{ fontFamily: FONT, fontSize: "var(--text-sm)", fontWeight: 400, color: "var(--muted-foreground)" }}>
                   {PARTNERS.filter((p) => p.status === "growing").length} growing · {PARTNERS.filter((p) => p.status === "declining").length} declining · {PARTNERS.filter((p) => p.status === "new").length} new

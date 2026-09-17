@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactNode } from "react";
+import { type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router";
 
 /* ─── Shared tokens for all report pages ─── */
@@ -170,11 +170,8 @@ export function StatCard({
 }) {
   return (
     <div
-      className="flex-1 flex flex-col gap-[6px] p-[16px] bg-card relative overflow-hidden"
-      style={{
-        borderRadius: "var(--radius)",
-        border: "1px solid var(--border)",
-      }}
+      className="flex-1 flex flex-col gap-[6px] p-[16px] relative overflow-hidden"
+      style={surfaceCardStyle}
     >
       {accentColor && (
         <span
@@ -182,10 +179,7 @@ export function StatCard({
           style={{ background: accentColor, borderRadius: "var(--radius) 0 0 var(--radius)" }}
         />
       )}
-      <span
-        className="font-['Sarabun',sans-serif] text-muted-foreground"
-        style={{ fontSize: "var(--text-sm)", fontWeight: 400, lineHeight: "1.4" }}
-      >
+      <span className="text-foreground" style={widgetTitleStyle}>
         {label}
       </span>
       <span
@@ -224,6 +218,27 @@ export function StatusBadge({ status }: { status: string }) {
 }
 
 /* ─── Chart Card Wrapper ─── */
+
+/** Styleguide V2 Secondary Field Label — use for all report widget titles */
+export const widgetTitleStyle: CSSProperties = {
+  fontFamily: "var(--typography-font-family-font-family, Sarabun), Sarabun, sans-serif",
+  fontSize: "var(--typography-font-size-secondary-field-label, 14px)",
+  fontStyle: "normal",
+  fontWeight: 600,
+  lineHeight: "var(--typography-line-height-secondary-field-label, 18px)",
+};
+
+/**
+ * Styleguide V2 surface card chrome (Widget Selection Card / Design Tokens):
+ * fill background-on-surface, stroke border-default, radius card-radius (8). No drop shadow.
+ */
+export const surfaceCardStyle: CSSProperties = {
+  background: "var(--background-on-surface)",
+  border: "1px solid var(--border-default)",
+  borderRadius: "var(--card-radius, var(--radius))",
+  boxShadow: "var(--elevation-card)",
+};
+
 export function ChartCard({
   title,
   children,
@@ -234,21 +249,12 @@ export function ChartCard({
   actions?: ReactNode;
 }) {
   return (
-    <div
-      className="w-full bg-card"
-      style={{
-        borderRadius: "var(--radius)",
-        border: "1px solid var(--border)",
-      }}
-    >
+    <div className="w-full" style={surfaceCardStyle}>
       <div
         className="flex items-center justify-between px-[20px] py-[14px]"
         style={{ borderBottom: "1px solid var(--border)" }}
       >
-        <span
-          className="font-['Sarabun',sans-serif] text-foreground"
-          style={{ fontWeight: 600, fontSize: "var(--text-base)", lineHeight: "1.4" }}
-        >
+        <span className="text-foreground" style={widgetTitleStyle}>
           {title}
         </span>
         {actions}
@@ -276,10 +282,7 @@ export function ReportTableCard({
         className="flex items-center justify-between px-[20px] py-[14px]"
         style={{ borderBottom: "1px solid var(--border)" }}
       >
-        <span
-          className="font-['Sarabun',sans-serif] text-foreground"
-          style={{ fontWeight: 600, fontSize: "var(--text-base)", lineHeight: "1.4" }}
-        >
+        <span className="text-foreground" style={widgetTitleStyle}>
           {title}
         </span>
         {count != null && (
