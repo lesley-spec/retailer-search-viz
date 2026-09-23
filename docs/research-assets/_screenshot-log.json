@@ -1,0 +1,110 @@
+[
+  {
+    "name": "profound-answer-engine",
+    "ok": true,
+    "bytes": 120354,
+    "url": "https://www.tryprofound.com/features/answer-engine-insights"
+  },
+  {
+    "name": "scrunch-homepage",
+    "ok": true,
+    "bytes": 725721,
+    "url": "https://www.scrunch.com/"
+  },
+  {
+    "name": "athenahq-platform",
+    "ok": true,
+    "bytes": 427624,
+    "url": "https://athenahq.ai/platform"
+  },
+  {
+    "name": "brandlight-homepage",
+    "ok": true,
+    "bytes": 199251,
+    "url": "https://brandlight.ai/"
+  },
+  {
+    "name": "goodie-ai-visibility",
+    "ok": true,
+    "bytes": 316057,
+    "url": "https://higoodie.com/features/ai-visibility-monitoring/"
+  },
+  {
+    "name": "otterly-ai-analytics",
+    "ok": true,
+    "bytes": 140927,
+    "url": "https://otterly.ai/features/ai-search-analytics"
+  },
+  {
+    "name": "se-ranking-aio",
+    "ok": true,
+    "bytes": 216938,
+    "url": "https://seranking.com/ai-overviews-tracker.html"
+  },
+  {
+    "name": "clearscope-prompt-tracking",
+    "ok": true,
+    "bytes": 107876,
+    "url": "https://www.clearscope.io/product/expand"
+  },
+  {
+    "name": "conductor-ai-search",
+    "ok": true,
+    "bytes": 219166,
+    "url": "https://www.conductor.com/docs/intelligence/ai-search-performance/"
+  },
+  {
+    "name": "ahrefs-brand-radar",
+    "ok": true,
+    "bytes": 134727,
+    "url": "https://ahrefs.com/brand-radar"
+  },
+  {
+    "name": "semrush-aio-tools",
+    "ok": true,
+    "bytes": 233528,
+    "url": "https://www.semrush.com/blog/semrush-tools-to-monitor-ai-overviews/"
+  },
+  {
+    "name": "brightedge-geo",
+    "ok": true,
+    "bytes": 778544,
+    "url": "https://www.brightedge.com/ultimate-guide-to-generative-engine-optimization-by-BrightEdge"
+  },
+  {
+    "name": "northbeam-incrementality",
+    "ok": true,
+    "bytes": 104166,
+    "url": "https://www.northbeam.io/products/incrementality"
+  },
+  {
+    "name": "triple-whale-vs-northbeam",
+    "ok": true,
+    "bytes": 361214,
+    "url": "https://www.triplewhale.com/blog/triple-whale-vs-northbeam"
+  },
+  {
+    "name": "rockerbox-mta",
+    "ok": true,
+    "bytes": 537727,
+    "url": "https://www.rockerbox.com/multi-touch-attribution-software"
+  },
+  {
+    "name": "openattribution-demo",
+    "ok": true,
+    "bytes": 156533,
+    "url": "https://openattribution.org/#demo"
+  },
+  {
+    "name": "adobe-ai-traffic",
+    "ok": true,
+    "bytes": 198692,
+    "url": "https://experienceleague.adobe.com/en/docs/analytics/technotes/ai-traffic"
+  },
+  {
+    "name": "scalepost-about",
+    "ok": true,
+    "bytes": 124452,
+    "url": "https://www.scalepost.ai/about-us"
+  }
+]
