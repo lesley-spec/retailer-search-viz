@@ -1,5 +1,8 @@
+/* v9-bust — Conversion Paths 1–4 gap HTML data */
+/* v8-bust — PartnerSlideout freeze fix */
+/* v7-bust — force fresh Measurement & Signals gap pages */
 import { createHashRouter } from "react-router";
-import { RootLayout } from "./components/RootLayout";
+import { RootLayout } from "./components/RootLayout.v2";
 import { DashboardPage } from "./pages/DashboardPage";
 import { ContractsPage } from "./pages/ContractsPage";
 import { FinanceOverviewPage } from "./pages/FinanceOverviewPage";
@@ -9,7 +12,7 @@ import { FinanceReportsPage } from "./pages/FinanceReportsPage";
 import { FinanceSubscriptionsPage } from "./pages/FinanceSubscriptionsPage";
 import { FinanceDocumentsPage } from "./pages/FinanceDocumentsPage";
 import { FinanceSettingsPage } from "./pages/FinanceSettingsPage";
-import { PartnersPage } from "./pages/PartnersPage";
+import { PartnersPage } from "./pages/PartnersPage.v2";
 import { GroupsPage } from "./pages/GroupsPage";
 import { ContactsPage } from "./pages/ContactsPage";
 import { MessagesPage } from "./pages/MessagesPage";
@@ -48,6 +51,10 @@ import { DashboardCommandPage } from "./pages/DashboardCommandPage";
 import { AiNarrativeReportPage } from "./pages/AiNarrativeReportPage";
 import { CampaignWrapReportPage } from "./pages/CampaignWrapReportPage";
 import { CampaignPerformanceReportPage } from "./pages/CampaignPerformanceReportPage";
+import { MyCreatorsPage } from "./pages/MyCreatorsPage";
+import { CreatorViewPerformancePage } from "./pages/CreatorViewPerformancePage";
+import { OptimizeReportPage } from "./pages/OptimizeReportsPage.v5";
+import { AiAssistedCommerceReportPage } from "./pages/AiAssistedCommerceReportPage.v5";
 
 export const router = createHashRouter([
   {
@@ -62,6 +69,10 @@ export const router = createHashRouter([
       { path: "dashboard/radar", Component: DashboardRadarPage },
       { path: "dashboard/command", Component: DashboardCommandPage },
       { path: "partners", Component: PartnersPage },
+      { path: "partners/my-creators", Component: MyCreatorsPage },
+      { path: "partners/my-creators/:creatorId/performance", Component: CreatorViewPerformancePage },
+      { path: "reports/tvr-view-performance", Component: MyCreatorsPage },
+      { path: "reports/tvr-view-performance/:creatorId", Component: CreatorViewPerformancePage },
       { path: "partners/groups", Component: GroupsPage },
       { path: "partners/contacts", Component: ContactsPage },
       { path: "partners/messages", Component: MessagesPage },
@@ -83,6 +94,10 @@ export const router = createHashRouter([
       { path: "reports/action-explorer", Component: ActionExplorerPage },
       { path: "reports/partner-intelligence", Component: PartnerIntelligencePage },
       { path: "reports/morereports", Component: MoreReportsPage },
+      /* Brand Optimize IA + Measurements & Signals — specific path before :reportSlug */
+      { path: "optimize/measurements/ai-assisted-commerce", Component: AiAssistedCommerceReportPage },
+      { path: "optimize/measurements/:measurementSlug", Component: OptimizeReportPage },
+      { path: "optimize/:reportSlug", Component: OptimizeReportPage },
       { path: "transactions", Component: TransactionsPage },
       { path: "transactions/actions", Component: ActionsPage },
       { path: "transactions/pending-payouts", Component: PendingPayoutsPage },

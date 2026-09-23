@@ -1,7 +1,7 @@
 import { RouterProvider } from "react-router";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { ProgramProvider } from "./programContext";
-import { router } from "./routes";
+import { router } from "./routes.v8";
 
 export default function App() {
   return (

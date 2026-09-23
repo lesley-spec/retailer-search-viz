@@ -79,15 +79,17 @@ export function AppShell({ leftNav, children }: AppShellProps) {
   const [leftNavCollapsed, setLeftNavCollapsed] = useState(false);
 
   let activeProduct = "engage";
-  if (location.pathname.startsWith("/partners")) {
+  if (location.pathname.startsWith("/optimize")) {
+    activeProduct = "optimize";
+  } else if (location.pathname.startsWith("/partners")) {
     activeProduct = "discover";
   } else if (location.pathname.startsWith("/transactions") || location.pathname.startsWith("/finance")) {
     activeProduct = "optimize";
   } else if (location.pathname.startsWith("/contracts")) {
     activeProduct = "protect";
   } else if (
-    !location.pathname.startsWith("/reports") &&
-    (location.pathname.includes("radar") || location.pathname.includes("partner-intelligence"))
+    location.pathname.includes("radar") ||
+    location.pathname.includes("partner-intelligence")
   ) {
     activeProduct = "insights";
   }
@@ -178,9 +180,9 @@ export function AppShell({ leftNav, children }: AppShellProps) {
                   key={item.id}
                   className="flex flex-col items-center justify-center py-4 size-16 cursor-pointer hover:opacity-80 transition-opacity"
                   onClick={() => {
-                    if (item.id === "engage") navigate("/dashboard/digest");
+                    if (item.id === "engage") navigate("/");
                     else if (item.id === "discover") navigate("/partners");
-                    else if (item.id === "optimize") navigate("/reports/overview");
+                    else if (item.id === "optimize") navigate("/optimize/total-value");
                     else if (item.id === "protect") navigate("/contracts");
                     else if (item.id === "insights") navigate("/reports/partner-intelligence");
                   }}

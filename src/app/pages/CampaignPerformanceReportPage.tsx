@@ -12,6 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { ReportPageShell, chartTokens, surfaceCardStyle, widgetTitleStyle } from "../components/ReportPageShell";
+import { TvrInsightInjection, wrapCampaignInsights } from "../components/TvrInsightInjection";
 import { Button } from "../components/ui/button";
 import { canOpenWrap, COMPLETED_CAMPAIGN_LISTING, getCampaignReport } from "./campaignReportData";
 import { useProgram } from "../programContext";
@@ -146,6 +147,11 @@ export function CampaignPerformanceReportPage() {
       }
     >
       <div className="flex w-full flex-col gap-[16px]">
+        <TvrInsightInjection
+          insights={wrapCampaignInsights(report.name)}
+          surfaceLabel="TVR insight injection · Creator Campaign Report"
+        />
+
         <div
           className="bg-card p-[16px]"
           style={{ borderRadius: "var(--radius)", border: "1px solid var(--border)" }}

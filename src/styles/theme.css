@@ -57,10 +57,22 @@
   --border-error: #C81426;
   --border-accent: #0077DB;
 
-  /* Filter Button (styleguide VNEXT) */
-  --filter-button-bg: #F0F1F3;
-  --filter-button-fg: #25282F;
-  --filter-button-border: #F0F1F3;
+  /* Filter Button — Styleguide V2 color/filter/* (VNext Light) */
+  --filter-background-default: #F0F1F3;
+  --filter-background-hover: #E4E5E8;
+  --filter-background-active: #D6EBFF;
+  --filter-background-disabled: #F0F1F3;
+  --filter-text-default: #25282F;
+  --filter-text-active: #134ED3;
+  --filter-text-disabled: #A7A7A7;
+  --filter-border-default: #F0F1F3;
+  --filter-border-hover: #E4E5E8;
+  --filter-border-active: #D6EBFF;
+  --filter-border-disabled: #F0F1F3;
+  /* Legacy aliases used across report pages */
+  --filter-button-bg: var(--filter-background-default);
+  --filter-button-fg: var(--filter-text-default);
+  --filter-button-border: var(--filter-border-default);
   
   /* ========================================
      COLORS - TEXT
@@ -319,10 +331,21 @@
   --border-error: #EF4444;
   --border-accent: #0077DB;
 
-  /* Filter Button (styleguide VNEXT Dark) */
-  --filter-button-bg: #2D3239;
-  --filter-button-fg: #E4E5E8;
-  --filter-button-border: #2D3239;
+  /* Filter Button — Styleguide V2 color/filter/* (VNext Dark) */
+  --filter-background-default: #2D3239;
+  --filter-background-hover: #414A5F;
+  --filter-background-active: #17325D;
+  --filter-background-disabled: #25282F;
+  --filter-text-default: #E4E5E8;
+  --filter-text-active: #9AC0FF;
+  --filter-text-disabled: #606672;
+  --filter-border-default: #2D3239;
+  --filter-border-hover: #414A5F;
+  --filter-border-active: #17325D;
+  --filter-border-disabled: #25282F;
+  --filter-button-bg: var(--filter-background-default);
+  --filter-button-fg: var(--filter-text-default);
+  --filter-button-border: var(--filter-border-default);
   
   /* ========================================
      COLORS - TEXT
@@ -512,6 +535,12 @@
   --color-background-background-on-surface: var(--background-on-surface);
   --color-filter-button-bg: var(--filter-button-bg);
   --color-filter-button-fg: var(--filter-button-fg);
+  --color-filter-background-default: var(--filter-background-default);
+  --color-filter-background-active: var(--filter-background-active);
+  --color-filter-text-default: var(--filter-text-default);
+  --color-filter-text-active: var(--filter-text-active);
+  --color-filter-border-default: var(--filter-border-default);
+  --color-filter-border-active: var(--filter-border-active);
   --color-input: var(--input);
   --color-input-background: var(--input-background);
   --color-ring: var(--ring);

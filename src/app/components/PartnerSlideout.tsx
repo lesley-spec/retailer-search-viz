@@ -1,3 +1,4 @@
+/* vite-invalidate-1790132945 */
 import { useState, useEffect, useRef } from "react";
 import imgCnnLogo from "figma:asset/61c925e58501125c6558fd0d280303105ff18725.png";
 import imgCnnWebsite from "figma:asset/a1557446ffedf96fc3de5bb0c127b38b6b75e88d.png";
@@ -225,20 +226,75 @@ const PARTNER_DETAILS: Record<string, PartnerDetail> = {
   },
 };
 
-/* Fallback for any partner not in the map */
+/* Fallback for any partner not in the map — must be referentially stable per name. */
+const FALLBACK_DETAILS: Record<string, PartnerDetail> = {};
+
 function getPartnerDetail(name: string): PartnerDetail {
   if (PARTNER_DETAILS[name]) return PARTNER_DETAILS[name];
-  const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-  return {
-    name, id: String(Math.floor(1000000 + Math.random() * 900000)), verified: false,
-    country: "United States", countryCode: "US", size: "M", sizeLabel: "Medium",
-    description: `${name} is an affiliate partner in the program. Contact your account manager for more details about this partnership.`,
-    initials, initialsColor: "var(--accent)",
-    businessModel: "Affiliate", prospectStage: "Joined", groups: "No groups", assignedTo: "Unassigned",
-    website: name.toLowerCase().replace(/[^a-z0-9]/g, "") + ".com",
-    channels: [{ platform: "website", handle: name.toLowerCase().replace(/[^a-z0-9]/g, "") + ".com", audienceSize: "N/A", usPercent: "—", caValue: "—", gbPercent: "—" }],
-    activity: [{ user: "System", action: "partner added to program", date: "Feb 1", time: "12:00 PM" }],
-  };
+  if (!name) {
+    if (!FALLBACK_DETAILS[""]) {
+      FALLBACK_DETAILS[""] = {
+        name: "",
+        id: "0",
+        verified: false,
+        country: "United States",
+        countryCode: "US",
+        size: "M",
+        sizeLabel: "Medium",
+        description: "",
+        initials: "—",
+        initialsColor: "var(--accent)",
+        businessModel: "Affiliate",
+        prospectStage: "Joined",
+        groups: "No groups",
+        assignedTo: "Unassigned",
+        website: "",
+        channels: [],
+        activity: [],
+      };
+    }
+    return FALLBACK_DETAILS[""];
+  }
+  if (!FALLBACK_DETAILS[name]) {
+    const initials = name
+      .split(/\s+/)
+      .map((w) => w[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+    const slug = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+    FALLBACK_DETAILS[name] = {
+      name,
+      id: String(1000000 + (slug.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % 900000)),
+      verified: false,
+      country: "United States",
+      countryCode: "US",
+      size: "M",
+      sizeLabel: "Medium",
+      description: `${name} is an affiliate partner in the program. Contact your account manager for more details about this partnership.`,
+      initials,
+      initialsColor: "var(--accent)",
+      businessModel: "Affiliate",
+      prospectStage: "Joined",
+      groups: "No groups",
+      assignedTo: "Unassigned",
+      website: `${slug}.com`,
+      channels: [
+        {
+          platform: "website",
+          handle: `${slug}.com`,
+          audienceSize: "N/A",
+          usPercent: "—",
+          caValue: "—",
+          gbPercent: "—",
+        },
+      ],
+      activity: [
+        { user: "System", action: "partner added to program", date: "Feb 1", time: "12:00 PM" },
+      ],
+    };
+  }
+  return FALLBACK_DETAILS[name];
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -355,6 +411,7 @@ type RightTab = "properties" | "insights" | "details" | "contact" | "checkin";
    Component
    ═══════════════════════════════════════════════════════════ */
 
+/* nav-freeze-fix-20260922 */
 export function PartnerSlideout({ partnerName, partnerNames, open, onClose, onNavigate }: PartnerSlideoutProps) {
   const [rightTab, setRightTab] = useState<RightTab>("properties");
   const [descExpanded, setDescExpanded] = useState(false);
@@ -387,8 +444,10 @@ export function PartnerSlideout({ partnerName, partnerNames, open, onClose, onNa
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  /* Reset state on partner change */
+  /* Reset state on partner change — depend on partnerName only (partner obj must stay stable). */
   useEffect(() => {
+    if (!open || !partnerName) return;
+    const detail = getPartnerDetail(partnerName);
     setRightTab("properties");
     setDescExpanded(false);
     setNoteText("");
@@ -396,8 +455,8 @@ export function PartnerSlideout({ partnerName, partnerNames, open, onClose, onNa
     setCheckinCadence("Weekly");
     setBonusInput("");
     setCommissionInput("");
-    setLocalActivity(partner.activity);
-  }, [partnerName, partner]);
+    setLocalActivity(detail.activity);
+  }, [partnerName, open]);
 
   if (!open) return null;
 

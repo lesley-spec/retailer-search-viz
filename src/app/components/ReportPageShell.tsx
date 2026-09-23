@@ -80,29 +80,36 @@ export function ReportSearchInput({
   );
 }
 
-/* ─── Filter Button / Select (styleguide: pill, filled, no stroke) ─── */
+/* ─── Filter Button — Styleguide V2 color/filter/* (pill, filled) ─── */
 export function ReportFilterButton({
   children,
   className = "",
   active = false,
+  open = false,
+  style,
   ...props
-}: ComponentProps<"button"> & { active?: boolean }) {
+}: ComponentProps<"button"> & { active?: boolean; open?: boolean }) {
+  const isActive = active || open;
   return (
     <button
       type="button"
-      className={`inline-flex h-[40px] shrink-0 items-center gap-[8px] px-[16px] font-['Sarabun',sans-serif] transition-colors ${className}`}
+      data-active={isActive ? "true" : "false"}
+      className={`report-filter-btn inline-flex h-[40px] shrink-0 items-center gap-[8px] px-[16px] font-['Sarabun',sans-serif] transition-colors ${className}`}
+      {...props}
       style={{
+        ...style,
         borderRadius: "var(--radius-button)",
-        border: active
-          ? "1px solid var(--accent)"
-          : "1px solid var(--filter-button-border)",
-        background: active ? "var(--filter-button-bg)" : "var(--filter-button-bg)",
-        color: active ? "var(--accent)" : "var(--filter-button-fg)",
+        border: isActive
+          ? "1px solid var(--filter-border-active)"
+          : "1px solid var(--filter-border-default)",
+        background: isActive
+          ? "var(--filter-background-active)"
+          : "var(--filter-background-default)",
+        color: isActive ? "var(--filter-text-active)" : "var(--filter-text-default)",
         fontSize: "14px",
         fontWeight: 600,
         lineHeight: "18px",
       }}
-      {...props}
     >
       {children}
     </button>
@@ -124,9 +131,9 @@ export function ReportSelect({
         className="h-[40px] cursor-pointer appearance-none pr-[36px] pl-[16px] font-['Sarabun',sans-serif] outline-none"
         style={{
           borderRadius: "var(--radius-button)",
-          border: "1px solid var(--filter-button-border)",
-          background: "var(--filter-button-bg)",
-          color: "var(--filter-button-fg)",
+          border: "1px solid var(--filter-border-default)",
+          background: "var(--filter-background-default)",
+          color: "var(--filter-text-default)",
           fontSize: "14px",
           fontWeight: 600,
           lineHeight: "18px",
@@ -148,7 +155,7 @@ export function ReportSelect({
       >
         <path
           d="M2.5 4.5L6 8L9.5 4.5"
-          stroke="var(--filter-button-fg)"
+          stroke="var(--filter-text-default)"
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"

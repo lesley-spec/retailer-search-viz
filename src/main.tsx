@@ -1,7 +1,6 @@
+import { createRoot } from "react-dom/client";
+import App from "./app/App.v8.tsx";
+import "./styles/index.css";
 
-  import { createRoot } from "react-dom/client";
-  import App from "./app/App.tsx";
-  import "./styles/index.css";
-
-  createRoot(document.getElementById("root")!).render(<App />);
-  
+/** Cache-bust entry after PartnerSlideout infinite-loop nav freeze fix. */
+createRoot(document.getElementById("root")!).render(<App />);

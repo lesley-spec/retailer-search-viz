@@ -14,6 +14,7 @@ import {
   YAxis,
 } from "recharts";
 import { ReportPageShell, chartTokens, surfaceCardStyle, widgetTitleStyle } from "../components/ReportPageShell";
+import { TvrInsightInjection, wrapCampaignInsights } from "../components/TvrInsightInjection";
 import { Skeleton } from "../components/ui/skeleton";
 import {
   isNavReportPinned,
@@ -511,6 +512,11 @@ export function CampaignWrapReportPage() {
                   </div>
                 </div>
               </div>
+
+              <TvrInsightInjection
+                insights={wrapCampaignInsights(report.name)}
+                surfaceLabel="TVR insight injection · Campaign Wrap"
+              />
 
               <div className="grid w-full grid-cols-2 gap-[12px] lg:grid-cols-5">
                 {w.kpis.map((k) => (

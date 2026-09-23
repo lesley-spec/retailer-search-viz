@@ -1,6 +1,6 @@
 import { Outlet, useLocation } from "react-router";
 import { AppShell } from "./AppShell";
-import { LeftNav } from "./LeftNav";
+import { LeftNav } from "./LeftNav.v4";
 
 export function RootLayout() {
   const location = useLocation();

@@ -147,3 +147,13 @@ textarea::placeholder {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Styleguide V2 Filter Button hover (Default / Active Hovered) */
+.report-filter-btn:hover:not([data-active="true"]):not(:disabled) {
+  background: var(--filter-background-hover) !important;
+  border-color: var(--filter-border-hover) !important;
+}
+
+.report-filter-btn[data-active="true"]:hover:not(:disabled) {
+  filter: brightness(0.97);
+}
