@@ -33,6 +33,14 @@ export default defineConfig({
     },
   },
 
+  // Default host 'localhost' can bind IPv6-only ([::1]) on macOS/Node, so
+  // 127.0.0.1 refuses. Listen on all interfaces so IPv4 + IPv6 both work.
+  server: {
+    host: true,
+    port: 5173,
+    strictPort: true,
+  },
+
   // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
   assetsInclude: ['**/*.svg', '**/*.csv'],
 })

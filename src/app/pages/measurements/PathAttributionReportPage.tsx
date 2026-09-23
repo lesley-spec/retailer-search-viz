@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   AimKpiCard,
   ChartBlock,
@@ -24,15 +23,12 @@ type PathTone = "ai" | "partner" | "direct" | "purchase" | "other";
  * Anchored to AIM Index AI-origin conversions (1,211) — not catalog stubs (2.1M paths).
  */
 export function PathAttributionReportPage() {
-  const [period, setPeriod] = useState("January 2026");
   const maxShare = Math.max(...pathPatterns.map((p) => p.share));
 
   return (
     <MeasurementShell
       title="Path & Attribution"
       subtitle={pathAttributionIntro.headline}
-      period={period}
-      onPeriodChange={setPeriod}
     >
       <div className="w-full p-[16px]" style={surfaceCardStyle}>
         <p

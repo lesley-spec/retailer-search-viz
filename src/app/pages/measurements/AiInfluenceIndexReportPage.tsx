@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import {
   AimKpiCard,
   InsightBox,
@@ -24,14 +24,10 @@ import {
  * Sections: Program AI activity (5 KPIs) → Partner AI influence (5 KPIs + notice) → Ranked partners table
  */
 export function AiInfluenceIndexReportPage() {
-  const [period, setPeriod] = useState("January 2026");
-
   return (
     <MeasurementShell
       title="AI Influence Index"
       subtitle="Evidence-ranked partner AI influence for Adidas Performance · Running shoes."
-      period={period}
-      onPeriodChange={setPeriod}
     >
       <div className="w-full p-[16px]" style={surfaceCardStyle}>
         <div className="flex items-center gap-[8px] mb-[8px] flex-wrap">

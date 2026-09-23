@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Bar,
   BarChart,
@@ -31,16 +30,13 @@ import {
 
 /**
  * Total Value Score — ported from gap_reports_with_content.html view-score.
+ * Header via MeasurementShell (Figma frame 10012:14817).
  */
 export function TotalValueScoreReportPage() {
-  const [period, setPeriod] = useState("Jan 2026");
-
   return (
     <MeasurementShell
       title="Total Value Score"
       subtitle="1,000-point program score across conversion, brand, AI, and multi-touch pillars."
-      period={period}
-      onPeriodChange={setPeriod}
     >
       <div className="grid grid-cols-[280px_1fr] gap-[12px] w-full">
         <div

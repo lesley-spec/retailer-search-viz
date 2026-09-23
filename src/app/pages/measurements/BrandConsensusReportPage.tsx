@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Legend,
   PolarAngleAxis,
@@ -36,14 +35,10 @@ import {
  * Entity & AI Brand Consensus — ported from gap_reports_with_content.html view-consensus.
  */
 export function BrandConsensusReportPage() {
-  const [period, setPeriod] = useState("Jan 2026");
-
   return (
     <MeasurementShell
       title="Brand Consensus"
       subtitle="Entity & AI Brand Consensus — consistency of brand representation across AI and authority sources."
-      period={period}
-      onPeriodChange={setPeriod}
     >
       <StatRow stats={consensusStats} />
 

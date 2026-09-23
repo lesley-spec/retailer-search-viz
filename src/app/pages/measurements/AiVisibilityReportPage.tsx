@@ -1,5 +1,4 @@
 /* v3-bust */
-import { useState } from "react";
 import {
   Bar,
   BarChart,
@@ -43,14 +42,10 @@ import {
  * AI Visibility & Zero-Click — ported from gap_reports_with_content.html view-ai.
  */
 export function AiVisibilityReportPage() {
-  const [period, setPeriod] = useState("Jan 2026");
-
   return (
     <MeasurementShell
       title="AI Visibility"
       subtitle="AI Visibility & Zero-Click — how often your brand and partners appear in LLM answers and zero-click surfaces."
-      period={period}
-      onPeriodChange={setPeriod}
     >
       <StatRow stats={aiVisibilityStats} />
 

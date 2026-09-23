@@ -5,6 +5,7 @@ import { FinanceDropdown } from "./FinanceDropdown";
 import { AccountSwitcher } from "./AccountSwitcher";
 import { useState, type ReactNode } from "react";
 import { useNavigate, useLocation } from "react-router";
+import { OPTIMIZE_DEFAULT_PATH } from "../optimizeCatalog.v2";
 
 type Page = "dashboard" | "contracts";
 
@@ -81,8 +82,6 @@ export function AppShell({ leftNav, children }: AppShellProps) {
   let activeProduct = "engage";
   if (location.pathname.startsWith("/optimize")) {
     activeProduct = "optimize";
-  } else if (location.pathname.startsWith("/partners")) {
-    activeProduct = "discover";
   } else if (location.pathname.startsWith("/transactions") || location.pathname.startsWith("/finance")) {
     activeProduct = "optimize";
   } else if (location.pathname.startsWith("/contracts")) {
@@ -182,7 +181,7 @@ export function AppShell({ leftNav, children }: AppShellProps) {
                   onClick={() => {
                     if (item.id === "engage") navigate("/");
                     else if (item.id === "discover") navigate("/partners");
-                    else if (item.id === "optimize") navigate("/optimize/total-value");
+                    else if (item.id === "optimize") navigate(OPTIMIZE_DEFAULT_PATH);
                     else if (item.id === "protect") navigate("/contracts");
                     else if (item.id === "insights") navigate("/reports/partner-intelligence");
                   }}

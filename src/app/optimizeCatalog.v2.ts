@@ -26,7 +26,11 @@ export const optimizeNavStructure = [
     label: "Overview",
     defaultExpanded: true,
     secondary: [
-      { navKey: "opt-total-value", label: "Total Value", path: "/optimize/total-value" },
+      {
+        navKey: "opt-total-value-score",
+        label: "Total Value Score",
+        path: "/optimize/measurements/total-value-score",
+      },
       { navKey: "opt-brand-value", label: "Brand Value", path: "/optimize/brand-value" },
     ],
   },
@@ -48,11 +52,6 @@ export const optimizeNavStructure = [
         navKey: "opt-ms-content-intelligence",
         label: "Content Intelligence",
         path: "/optimize/measurements/content-intelligence",
-      },
-      {
-        navKey: "opt-ms-total-value-score",
-        label: "Total Value Score",
-        path: "/optimize/measurements/total-value-score",
       },
       {
         navKey: "opt-ms-brand-consensus",
@@ -579,5 +578,5 @@ export function getOptimizeReport(slug: string): OptimizeReportDefinition | unde
   return optimizeReports[slug];
 }
 
-export const OPTIMIZE_DEFAULT_PATH = "/optimize/total-value";
+export const OPTIMIZE_DEFAULT_PATH = "/optimize/measurements/total-value-score";
 

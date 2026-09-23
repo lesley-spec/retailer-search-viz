@@ -164,7 +164,7 @@ export function ConversionPathsReportPage({ slug }: { slug: string }) {
       title={report.title}
       subtitle={report.subtitle}
       breadcrumbs={[
-        { label: "Optimize", to: "/optimize/total-value" },
+        { label: "Optimize", to: "/optimize/measurements/total-value-score" },
         { label: "Conversion" },
         { label: report.navLabel },
       ]}

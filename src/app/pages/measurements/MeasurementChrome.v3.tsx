@@ -1,7 +1,6 @@
-import { type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   ReportPageShell,
-  ReportSelect,
   ReportFilterButton,
   ChartCard,
   StatCard,
@@ -9,124 +8,163 @@ import {
   widgetTitleStyle,
 } from "../../components/ReportPageShell";
 import { STAT_ACCENTS } from "../../data/gapMeasurements.v2";
+import { OPTIMIZE_DEFAULT_PATH } from "../../optimizeCatalog.v2";
 
 /**
- * Shared Brand chrome for Claude AIInfluenceMeasurement.dc.html ports.
- * Keeps ReportPageShell / Styleguide V2 tokens while mirroring Claude AIM
- * context bar (Adidas · Program Performance · AIM v0.1) and action row.
- * v2 — restore StatRow for gap measurement pages (unblocks Optimize module graph).
+ * Shared Brand chrome for Measurements & Signals reports.
+ * Header matches Figma frame 10012:14817 (Total Value Score):
+ * breadcrumb · title/subtitle · USD + Share · Quarter / Running Shoes / Clear All.
  */
-
-const AIM_CONTEXT = {
-  brand: "Adidas",
-  program: "Program Performance",
-  category: "Running shoes",
-  sources: "All approved",
-  methodology: "Methodology AIM v0.1",
-} as const;
 
 export function MeasurementShell({
   title,
   subtitle,
-  period,
-  onPeriodChange,
   children,
+  sectionLabel = "Measurements & Signals",
+  /** Optional extra filters rendered in the shared row immediately after Quarter. */
+  filterExtras,
 }: {
   title: string;
   subtitle: string;
-  period: string;
-  onPeriodChange: (v: string) => void;
   children: ReactNode;
+  /** Mid breadcrumb; omit section by passing null (Overview reports). */
+  sectionLabel?: string | null;
+  filterExtras?: ReactNode;
 }) {
+  const [quarter, setQuarter] = useState("Quarter 1 - 2026");
+  const [categoryActive, setCategoryActive] = useState(true);
+  const [currency, setCurrency] = useState("USD");
+
+  const breadcrumbs =
+    sectionLabel === null
+      ? [
+          { label: "Optimize", to: OPTIMIZE_DEFAULT_PATH },
+          { label: title },
+        ]
+      : [
+          { label: "Optimize", to: OPTIMIZE_DEFAULT_PATH },
+          { label: sectionLabel },
+          { label: title },
+        ];
+
   return (
     <ReportPageShell
       title={title}
       subtitle={subtitle}
-      breadcrumbs={[
-        { label: "Optimize", to: "/optimize/total-value" },
-        { label: "Measurements & Signals" },
-        { label: title },
-      ]}
+      breadcrumbs={breadcrumbs}
       actions={
-        <div className="flex items-center gap-[8px]">
-          <ReportSelect
-            value={period}
-            onChange={onPeriodChange}
-            options={[
-              { value: "January 2026", label: "January 2026" },
-              { value: "December 2025", label: "December 2025" },
-              { value: "Last 90 days", label: "Last 90 days" },
-            ]}
-          />
-          <ReportFilterButton type="button">Methodology</ReportFilterButton>
+        <div className="flex items-center gap-[10px]">
           <button
             type="button"
-            className="inline-flex h-[40px] items-center px-[16px] font-['Sarabun',sans-serif]"
+            className="inline-flex h-[40px] min-w-[65px] items-center justify-center gap-[8px] px-[16px] font-['Sarabun',sans-serif]"
             style={{
               borderRadius: "var(--radius-button)",
-              background: "var(--primary)",
-              color: "var(--primary-foreground)",
+              background: "transparent",
+              color: "var(--foreground)",
               fontSize: "14px",
               fontWeight: 600,
+              lineHeight: "19px",
+            }}
+            aria-label={`Currency ${currency}`}
+            onClick={() => setCurrency((c) => (c === "USD" ? "EUR" : "USD"))}
+          >
+            {currency}
+            <ChevronDown />
+          </button>
+          <button
+            type="button"
+            className="inline-flex h-[40px] min-w-[65px] items-center justify-center gap-[8px] px-[16px] font-['Sarabun',sans-serif]"
+            style={{
+              borderRadius: "var(--radius-button)",
+              border: "1px solid var(--filter-border-default)",
+              background: "var(--filter-background-default)",
+              color: "var(--filter-text-default)",
+              fontSize: "14px",
+              fontWeight: 600,
+              lineHeight: "18px",
             }}
           >
-            Export report
+            <ShareIcon />
+            Share
+            <ChevronDown />
           </button>
         </div>
       }
     >
-      <AimContextBar />
+      <div className="flex w-full flex-wrap items-center gap-[8px]">
+        <ReportFilterButton
+          type="button"
+          active={false}
+          onClick={() =>
+            setQuarter((q) =>
+              q === "Quarter 1 - 2026" ? "Quarter 4 - 2025" : "Quarter 1 - 2026",
+            )
+          }
+        >
+          {quarter}
+        </ReportFilterButton>
+        {filterExtras}
+        <ReportFilterButton
+          type="button"
+          active={categoryActive}
+          onClick={() => setCategoryActive((v) => !v)}
+        >
+          Running Shoes
+        </ReportFilterButton>
+        <button
+          type="button"
+          className="inline-flex h-[40px] min-w-[65px] items-center justify-center px-[16px] font-['Sarabun',sans-serif]"
+          style={{
+            borderRadius: "var(--radius-button)",
+            background: "transparent",
+            color: "var(--foreground)",
+            fontSize: "14px",
+            fontWeight: 600,
+            lineHeight: "18px",
+          }}
+          onClick={() => {
+            setQuarter("Quarter 1 - 2026");
+            setCategoryActive(false);
+          }}
+        >
+          Clear All
+        </button>
+      </div>
+
       {children}
     </ReportPageShell>
   );
 }
 
-/** Claude AIM filter / context strip under the page title. */
-export function AimContextBar() {
+function ChevronDown() {
   return (
-    <div
-      className="w-full flex flex-wrap items-center gap-[10px] px-[14px] py-[10px]"
-      style={{
-        ...surfaceCardStyle,
-        background: "var(--background-dimmed, var(--muted))",
-      }}
-    >
-      <span
-        className="inline-flex items-center gap-[8px] px-[10px] h-[28px] font-['Sarabun',sans-serif] text-foreground"
-        style={{
-          borderRadius: "var(--radius-button)",
-          background: "var(--background-on-surface)",
-          border: "1px solid var(--border-default)",
-          fontSize: "var(--text-sm)",
-          fontWeight: 700,
-        }}
-      >
-        <span
-          className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-full"
-          style={{ background: "var(--foreground)", color: "var(--background)", fontSize: "10px" }}
-        >
-          A
-        </span>
-        {AIM_CONTEXT.brand}
-      </span>
-      <span className="font-['Sarabun',sans-serif] text-muted-foreground" style={{ fontSize: "var(--text-sm)" }}>
-        · Program <span className="text-foreground" style={{ fontWeight: 600 }}>{AIM_CONTEXT.program.replace("Program ", "")}</span>
-        {" · "}Category <span className="text-foreground" style={{ fontWeight: 600 }}>{AIM_CONTEXT.category}</span>
-        {" · "}Sources <span className="text-foreground" style={{ fontWeight: 600 }}>{AIM_CONTEXT.sources}</span>
-      </span>
-      <span
-        className="ml-auto inline-flex items-center px-[10px] h-[26px] font-['Sarabun',sans-serif]"
-        style={{
-          borderRadius: "var(--radius-button)",
-          background: "var(--accent-bg, var(--muted))",
-          color: "var(--accent)",
-          fontSize: "var(--text-sm)",
-          fontWeight: 600,
-        }}
-      >
-        {AIM_CONTEXT.methodology}
-      </span>
-    </div>
+    <svg className="size-[12px] shrink-0" viewBox="0 0 12 12" fill="none" aria-hidden>
+      <path
+        d="M2.5 4.5L6 8L9.5 4.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ShareIcon() {
+  return (
+    <svg className="size-[16px] shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden>
+      <path
+        d="M12 5.5a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5ZM4 9.75a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5ZM12 14a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <path
+        d="M5.55 7.55 10.45 4.95M5.55 8.45l4.9 2.6"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }
 

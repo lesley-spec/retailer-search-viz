@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   AimKpiCard,
   ChartBlock,
@@ -26,14 +25,10 @@ import {
  * Layout: intro + Evertune status → 3×2 KPI band → SOV stacked bar + opportunities → domains table
  */
 export function AiSearchVisibilityReportPage() {
-  const [period, setPeriod] = useState("January 2026");
-
   return (
     <MeasurementShell
       title="AI Search Visibility"
       subtitle={searchVisibilityIntro.headline}
-      period={period}
-      onPeriodChange={setPeriod}
     >
       <div className="w-full p-[16px]" style={surfaceCardStyle}>
         <div className="flex items-start gap-[12px]">

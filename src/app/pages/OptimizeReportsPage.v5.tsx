@@ -12,7 +12,7 @@ import {
   surfaceCardStyle,
   widgetTitleStyle,
 } from "../components/ReportPageShell";
-import { getOptimizeReport } from "../optimizeCatalog.v2";
+import { getOptimizeReport, OPTIMIZE_DEFAULT_PATH } from "../optimizeCatalog.v2";
 import { NotFoundPage } from "./NotFoundPage";
 import { AiAssistedCommerceReportPage } from "./AiAssistedCommerceReportPage.v5";
 import { AiVisibilityReportPage } from "./measurements/AiVisibilityReportPage";
@@ -101,11 +101,11 @@ export function OptimizeReportPage() {
       breadcrumbs={
         isMeasurement
           ? [
-              { label: "Optimize", to: "/optimize/total-value" },
+              { label: "Optimize", to: OPTIMIZE_DEFAULT_PATH },
               { label: "Measurements & Signals" },
               { label: report.title },
             ]
-          : [{ label: "Optimize", to: "/optimize/total-value" }, { label: report.title }]
+          : [{ label: "Optimize", to: OPTIMIZE_DEFAULT_PATH }, { label: report.title }]
       }
       actions={
         <ReportSelect

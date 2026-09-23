@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Bar,
   CartesianGrid,
@@ -31,14 +30,10 @@ import {
  * Halo Effect & Organic Lift — ported from gap_reports_with_content.html view-halo.
  */
 export function HaloEffectReportPage() {
-  const [period, setPeriod] = useState("Jan 2026");
-
   return (
     <MeasurementShell
       title="Halo Effect"
       subtitle="Halo Effect & Organic Lift — organic and branded search lift after creator and partner activity."
-      period={period}
-      onPeriodChange={setPeriod}
     >
       <StatRow stats={haloStats} />
 

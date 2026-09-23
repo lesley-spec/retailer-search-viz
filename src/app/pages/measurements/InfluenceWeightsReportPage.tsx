@@ -23,7 +23,6 @@ type PresetKey = keyof typeof weightPresets;
  * Influence Weighting Studio — ported from gap_reports_with_content.html view-weights.
  */
 export function InfluenceWeightsReportPage() {
-  const [period, setPeriod] = useState("Jan 2026");
   const [weights, setWeights] = useState<Weights>({ ...weightDefaults });
   const [activePreset, setActivePreset] = useState<PresetKey | null>("balanced");
 
@@ -86,8 +85,6 @@ export function InfluenceWeightsReportPage() {
     <MeasurementShell
       title="Influence Weights"
       subtitle="Influence Weighting Studio — configure signal weights that reshape Total Value Score."
-      period={period}
-      onPeriodChange={setPeriod}
     >
       <div className="grid grid-cols-2 gap-[12px] w-full">
         <div className="p-[20px] flex flex-col gap-[14px]" style={surfaceCardStyle}>

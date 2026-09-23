@@ -47,7 +47,6 @@ type PlatformFilter = "all" | "Instagram" | "YouTube" | "Blog";
  * Content Intelligence — ported from gap_reports_with_content.html view-content.
  */
 export function ContentIntelligenceReportPage() {
-  const [period, setPeriod] = useState("Jan 2026");
   const [platform, setPlatform] = useState<PlatformFilter>("all");
 
   const filteredPosts = useMemo(() => {
@@ -63,28 +62,26 @@ export function ContentIntelligenceReportPage() {
     <MeasurementShell
       title="Content Intelligence"
       subtitle="Content readiness for AI discovery — indexed, transcribed, cited, and featured across platforms."
-      period={period}
-      onPeriodChange={setPeriod}
-    >
-      <div className="flex gap-[10px] items-center w-full flex-wrap">
+      filterExtras={
         <ReportSelect
           value={platform}
           onChange={(v) => setPlatform(v as PlatformFilter)}
           options={[
-            { value: "all", label: "All Platforms" },
+            { value: "all", label: "Social Platforms" },
             { value: "Instagram", label: "Instagram" },
             { value: "YouTube", label: "YouTube" },
             { value: "Blog", label: "Blog" },
           ]}
         />
-        <span
-          className="font-['Sarabun',sans-serif] text-muted-foreground"
-          style={{ fontSize: "var(--text-sm)" }}
-        >
-          Platform × Status combos in source: YT Cited/Indexed/Transcribed (2 each), IG Cited (1) /
-          Indexed (2), Blog Cited/Indexed/Featured (1 each)
-        </span>
-      </div>
+      }
+    >
+      <p
+        className="font-['Sarabun',sans-serif] text-muted-foreground w-full"
+        style={{ fontSize: "var(--text-sm)" }}
+      >
+        Platform × Status combos in source: YT Cited/Indexed/Transcribed (2 each), IG Cited (1) /
+        Indexed (2), Blog Cited/Indexed/Featured (1 each)
+      </p>
 
       <StatRow stats={contentStats} />
 

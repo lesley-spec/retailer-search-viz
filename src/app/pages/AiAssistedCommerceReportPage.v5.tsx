@@ -19,14 +19,13 @@ import {
   Tag,
 } from "lucide-react";
 import {
-  ReportPageShell,
-  ReportSelect,
   ReportFilterButton,
   ChartCard,
   surfaceCardStyle,
   widgetTitleStyle,
   chartTokens,
 } from "../components/ReportPageShell";
+import { MeasurementShell } from "./measurements/MeasurementChrome.v3";
 
 /**
  * AI-Assisted Commerce — Brand shell port of Claude mock
@@ -928,62 +927,35 @@ function SubViewPlaceholder({ title, body }: { title: string; body: string }) {
 }
 
 export function AiAssistedCommerceReportPage() {
-  const [period, setPeriod] = useState("Last 30 days");
   const [view, setView] = useState<CommerceView>("overview");
 
   return (
-    <ReportPageShell
+    <MeasurementShell
       title="AI-Assisted Commerce"
       subtitle="Overview — AI-assisted journeys, partner overlap, and path mix"
-      breadcrumbs={[
-        { label: "Optimize", to: "/optimize/total-value" },
-        { label: "Measurements & Signals" },
-        { label: "AI-Assisted Commerce" },
-      ]}
-      actions={
-        <div className="flex items-center gap-[8px] flex-wrap justify-end">
-          <ReportSelect
-            value={period}
-            onChange={setPeriod}
-            options={[
-              { value: "Last 30 days", label: "Last 30 days" },
-              { value: "Last 90 days", label: "Last 90 days" },
-              { value: "Jan 2026", label: "Jan 2026" },
-            ]}
-          />
-          <ReportFilterButton type="button">Methodology</ReportFilterButton>
-          <button
-            type="button"
-            className="inline-flex h-[40px] items-center gap-[8px] px-[16px] font-['Sarabun',sans-serif] text-white"
-            style={{
-              borderRadius: "var(--radius-button)",
-              background: "var(--interactive-default, #0077DB)",
-              fontSize: "14px",
-              fontWeight: 600,
-            }}
-          >
-            Export report
-          </button>
-        </div>
-      }
     >
-      <div className="flex gap-[8px] w-full flex-wrap">
-        {(
-          [
-            ["overview", "Overview"],
-            ["journey-mix", "Journey Mix"],
-            ["products", "Products & Categories"],
-          ] as const
-        ).map(([id, label]) => (
-          <ReportFilterButton
-            key={id}
-            type="button"
-            active={view === id}
-            onClick={() => setView(id)}
-          >
-            {label}
-          </ReportFilterButton>
-        ))}
+      <div className="flex gap-[8px] w-full flex-wrap items-center">
+        <ReportFilterButton
+          type="button"
+          active={view === "overview"}
+          onClick={() => setView("overview")}
+        >
+          Overview
+        </ReportFilterButton>
+        <ReportFilterButton
+          type="button"
+          active={view === "journey-mix"}
+          onClick={() => setView("journey-mix")}
+        >
+          Journey Mix
+        </ReportFilterButton>
+        <ReportFilterButton
+          type="button"
+          active={view === "products"}
+          onClick={() => setView("products")}
+        >
+          Products & Categories
+        </ReportFilterButton>
       </div>
 
       {view === "overview" && (
@@ -1003,6 +975,6 @@ export function AiAssistedCommerceReportPage() {
           body="This sub-view is part of the Claude AIAssistedCommerce mock. Product/category breakdown was not fully captured from the share session. Overview remains the verified port of the mock’s landing view."
         />
       )}
-    </ReportPageShell>
+    </MeasurementShell>
   );
 }

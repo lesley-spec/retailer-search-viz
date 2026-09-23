@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   AimKpiCard,
   ChartBlock,
@@ -27,14 +26,10 @@ import {
  * Not the catalog stub Hero/Growth tier table.
  */
 export function BonusPlanningReportPage() {
-  const [period, setPeriod] = useState("January 2026");
-
   return (
     <MeasurementShell
       title="Bonus Planning"
       subtitle={bonusPlanningIntro.headline}
-      period={period}
-      onPeriodChange={setPeriod}
     >
       <div className="w-full p-[16px]" style={surfaceCardStyle}>
         <p

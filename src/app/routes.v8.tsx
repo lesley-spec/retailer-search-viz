@@ -1,8 +1,9 @@
 /* v9-bust — Conversion Paths 1–4 gap HTML data */
 /* v8-bust — PartnerSlideout freeze fix */
 /* v7-bust — force fresh Measurement & Signals gap pages */
-import { createHashRouter } from "react-router";
+import { createHashRouter, Navigate } from "react-router";
 import { RootLayout } from "./components/RootLayout.v2";
+import { OPTIMIZE_DEFAULT_PATH } from "./optimizeCatalog.v2";
 import { DashboardPage } from "./pages/DashboardPage";
 import { ContractsPage } from "./pages/ContractsPage";
 import { FinanceOverviewPage } from "./pages/FinanceOverviewPage";
@@ -95,6 +96,10 @@ export const router = createHashRouter([
       { path: "reports/partner-intelligence", Component: PartnerIntelligencePage },
       { path: "reports/morereports", Component: MoreReportsPage },
       /* Brand Optimize IA + Measurements & Signals — specific path before :reportSlug */
+      {
+        path: "optimize/total-value",
+        element: <Navigate to={OPTIMIZE_DEFAULT_PATH} replace />,
+      },
       { path: "optimize/measurements/ai-assisted-commerce", Component: AiAssistedCommerceReportPage },
       { path: "optimize/measurements/:measurementSlug", Component: OptimizeReportPage },
       { path: "optimize/:reportSlug", Component: OptimizeReportPage },
