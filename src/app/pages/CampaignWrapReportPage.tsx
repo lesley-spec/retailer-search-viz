@@ -513,10 +513,13 @@ export function CampaignWrapReportPage() {
                 </div>
               </div>
 
-              <TvrInsightInjection
-                insights={wrapCampaignInsights(report.name)}
-                surfaceLabel="TVR insight injection · Campaign Wrap"
-              />
+              {/* Hide TVR conditional layer only on Speak Closer wrap */}
+              {report.id !== "4892" && (
+                <TvrInsightInjection
+                  insights={wrapCampaignInsights(report.name)}
+                  surfaceLabel="TVR insight injection · Campaign Wrap"
+                />
+              )}
 
               <div className="grid w-full grid-cols-2 gap-[12px] lg:grid-cols-5">
                 {w.kpis.map((k) => (
