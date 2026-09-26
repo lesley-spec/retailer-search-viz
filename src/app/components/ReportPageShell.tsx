@@ -28,10 +28,11 @@ export const chartTokens = {
   gridStroke: "var(--border)",
   gridDash: "3 3",
   legendStyle: { fontFamily: "'Sarabun', sans-serif", fontSize: "11px", color: "var(--muted-foreground)" },
-  /** Styleguide V2 chart / status fills */
+  /** Styleguide V2 reporting chart roles: primary / secondary / tertiary */
   series: ["var(--chart-1)", "var(--chart-3)", "var(--accent)", "var(--chart-4)", "var(--chart-2)"],
   primary: "var(--chart-1)",
   secondary: "var(--chart-3)",
+  tertiary: "var(--accent)",
   accent: "var(--accent)",
   success: "var(--success-default)",
   successBg: "var(--success-bg)",

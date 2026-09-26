@@ -88,6 +88,16 @@ export const optimizeNavStructure = [
         label: "AI-Assisted Commerce",
         path: "/optimize/measurements/ai-assisted-commerce",
       },
+      {
+        navKey: "opt-ms-journey-mix",
+        label: "Journey Mix",
+        path: "/optimize/measurements/journey-mix",
+      },
+      {
+        navKey: "opt-ms-products-categories",
+        label: "Products & Categories",
+        path: "/optimize/measurements/products-categories",
+      },
     ],
   },
   {
@@ -563,13 +573,39 @@ export const optimizeReports: Record<string, OptimizeReportDefinition> = {
     title: "AI-Assisted Commerce",
     path: "/optimize/measurements/ai-assisted-commerce",
     subtitle:
-      "Overview — AI-assisted journeys, partner overlap, and path mix (Claude AIAssistedCommerce mock).",
-    /** Rendered by AiAssistedCommercePage — KPIs/paths live there from the mock. */
+      "AI-assisted journeys, partner overlap, and path mix — Claude zip data with interactive slideouts.",
     stats: [
       { label: "61% of AI-assisted revenue", value: "$1.51M" },
       { label: "in AI-assisted journeys", value: "4,120" },
       { label: "on those attributed conversions", value: "$124K" },
       { label: "no affiliate touchpoint observed", value: "$970K" },
+    ],
+  },
+
+  "journey-mix": {
+    id: "journey-mix",
+    title: "Journey Mix",
+    path: "/optimize/measurements/journey-mix",
+    subtitle:
+      "Media composition, common AI-assisted paths, and partner presence vs credit.",
+    stats: [
+      { label: "Top path share", value: "29%" },
+      { label: "AI → Affiliate", value: "$610K" },
+      { label: "Partners ranked", value: "9" },
+      { label: "High enrichment", value: "3.5×" },
+    ],
+  },
+
+  "products-categories": {
+    id: "products-categories",
+    title: "Products & Categories",
+    path: "/optimize/measurements/products-categories",
+    subtitle: "Where AI-assisted demand concentrates across catalog.",
+    stats: [
+      { label: "Running Shoes share", value: "42%" },
+      { label: "Top product", value: "Ultraboost 5" },
+      { label: "AI product revenue", value: "$412K" },
+      { label: "Categories tracked", value: "5" },
     ],
   },
 };

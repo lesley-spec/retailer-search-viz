@@ -101,6 +101,11 @@ export const router = createHashRouter([
         element: <Navigate to={OPTIMIZE_DEFAULT_PATH} replace />,
       },
       { path: "optimize/measurements/ai-assisted-commerce", Component: AiAssistedCommerceReportPage },
+      { path: "optimize/measurements/journey-mix", Component: AiAssistedCommerceReportPage },
+      {
+        path: "optimize/measurements/products-categories",
+        Component: AiAssistedCommerceReportPage,
+      },
       { path: "optimize/measurements/:measurementSlug", Component: OptimizeReportPage },
       { path: "optimize/:reportSlug", Component: OptimizeReportPage },
       { path: "transactions", Component: TransactionsPage },

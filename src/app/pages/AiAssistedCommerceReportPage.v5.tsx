@@ -1,7 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import {
   Area,
+  Bar,
+  BarChart,
   CartesianGrid,
+  Cell,
   ComposedChart,
   Line,
   ResponsiveContainer,
@@ -17,273 +21,70 @@ import {
   Globe2,
   Info,
   Tag,
+  X,
 } from "lucide-react";
 import {
-  ReportFilterButton,
   ChartCard,
   surfaceCardStyle,
   widgetTitleStyle,
   chartTokens,
 } from "../components/ReportPageShell";
+import {
+  TvrInsightInjection,
+  aiAssistedCommerceInsights,
+  journeyMixPartnerInsights,
+  productsCategoriesInsights,
+  type TvrInsight,
+  type TvrInsightAction,
+} from "../components/TvrInsightInjection";
+import { Button } from "../components/ui/button";
 import { MeasurementShell } from "./measurements/MeasurementChrome.v3";
-
-/**
- * AI-Assisted Commerce — Brand shell port of Claude mock
- * https://claude.ai/design/p/ff723752-3f47-400d-b55d-33243f08b746?via=share&file=AIAssistedCommerce.dc.html
- * Overview metrics/paths/copy extracted from the live mock screenshot. (verified)
- */
+import {
+  AIC_CATEGORIES,
+  AIC_ECONOMICS,
+  AIC_KPIS,
+  AIC_MEDIA_MIX,
+  AIC_OVERLAP,
+  AIC_PARTNERS,
+  AIC_PATHS,
+  AIC_PRODUCTS,
+  AIC_TREND,
+  type CommercePartner,
+  type CommercePath,
+  type PathStep,
+  type PathStepTone,
+} from "../data/aiAssistedCommerce";
 
 type CommerceView = "overview" | "journey-mix" | "products";
+type JourneyTab = "media" | "partners";
 type TrendMetric = "revenue" | "conversions" | "share";
 
-type PathStep = {
-  label: string;
-  tone: "ai" | "affiliate" | "direct" | "purchase" | "paid" | "organic" | "other";
-};
-
-type PathRow = {
-  steps: PathStep[];
-  share: number;
-  revenue: string;
-  muted?: boolean;
-};
-
-/** Top Overview selectable metric cards. */
-const TOP_METRICS = [
-  {
-    id: "revenue" as const,
-    label: "AI-Assisted Revenue",
-    value: "$2.48M",
-    delta: "+18.4%",
-    deltaSuffix: "vs. prior 30 days",
-    icon: DollarSign,
-  },
-  {
-    id: "conversions" as const,
-    label: "AI-Assisted Conversions",
-    value: "9,840",
-    delta: "+14.2%",
-    deltaSuffix: "vs. prior 30 days",
-    icon: CheckCircle2,
-  },
-  {
-    id: "share" as const,
-    label: "AI-Assisted Share of Tracked Revenue",
-    value: "7.2%",
-    delta: "+1.1 pts",
-    deltaSuffix: "of total tracked revenue",
-    icon: BarChart3,
-  },
-  {
-    id: "aov" as const,
-    label: "AI-Assisted Average Order Value",
-    value: "$252",
-    delta: "+3.7%",
-    deltaSuffix: "observed diff vs. all tracked",
-    icon: Tag,
-  },
-] as const;
-
-const TREND_BY_METRIC: Record<
-  TrendMetric,
-  {
-    title: string;
-    value: string;
-    delta: string;
-    prior: string;
-    data: { week: string; current: number; prior: number }[];
-    format: (v: number) => string;
-  }
-> = {
-  revenue: {
-    title: "AI-Assisted Revenue trend",
-    value: "$2.48M",
-    delta: "+18.4%",
-    prior: "vs. prior $2.09M",
-    data: [
-      { week: "W1", current: 268, prior: 242 },
-      { week: "W2", current: 282, prior: 248 },
-      { week: "W3", current: 295, prior: 251 },
-      { week: "W4", current: 308, prior: 255 },
-      { week: "W5", current: 318, prior: 258 },
-      { week: "W6", current: 332, prior: 262 },
-      { week: "W7", current: 348, prior: 265 },
-      { week: "W8", current: 362, prior: 268 },
-    ],
-    format: (v) => `$${v}K`,
-  },
-  conversions: {
-    title: "AI-Assisted Conversions trend",
-    value: "9,840",
-    delta: "+14.2%",
-    prior: "vs. prior 8,617",
-    data: [
-      { week: "W1", current: 1080, prior: 980 },
-      { week: "W2", current: 1120, prior: 1000 },
-      { week: "W3", current: 1165, prior: 1020 },
-      { week: "W4", current: 1210, prior: 1040 },
-      { week: "W5", current: 1245, prior: 1055 },
-      { week: "W6", current: 1290, prior: 1070 },
-      { week: "W7", current: 1340, prior: 1085 },
-      { week: "W8", current: 1390, prior: 1100 },
-    ],
-    format: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v)),
-  },
-  share: {
-    title: "AI-Assisted Revenue share trend",
-    value: "7.2%",
-    delta: "+1.1 pts",
-    prior: "vs. prior 6.1%",
-    data: [
-      { week: "W1", current: 5.8, prior: 5.4 },
-      { week: "W2", current: 6.0, prior: 5.5 },
-      { week: "W3", current: 6.2, prior: 5.6 },
-      { week: "W4", current: 6.5, prior: 5.7 },
-      { week: "W5", current: 6.7, prior: 5.8 },
-      { week: "W6", current: 6.9, prior: 5.9 },
-      { week: "W7", current: 7.1, prior: 6.0 },
-      { week: "W8", current: 7.2, prior: 6.1 },
-    ],
-    format: (v) => `${v.toFixed(1)}%`,
-  },
-};
-
-const OVERLAP_SEGMENTS = [
-  {
-    id: "with-affiliate",
-    label: "AI + Affiliate",
-    detail: "AI + at least one affiliate touchpoint",
-    value: "$1.51M (61%)",
-    color: "var(--chart-1)",
-    width: "61%",
-  },
-  {
-    id: "without-affiliate",
-    label: "AI without Affiliate",
-    detail: "AI touchpoint, no affiliate observed",
-    value: "$970K (39%)",
-    color: "var(--chart-3)",
-    width: "39%",
-  },
-] as const;
-
-/** Affiliate economics in AI-assisted journeys. */
-const AFFILIATE_ECONOMICS = [
-  {
-    label: "Revenue with AI + Affiliate touchpoints",
-    value: "$1.51M",
-    caption: "61% of AI-assisted revenue",
-    icon: "partner" as const,
-  },
-  {
-    label: "Affiliate-attributed conversions",
-    value: "4,120",
-    caption: "in AI-assisted journeys",
-    icon: "check" as const,
-  },
-  {
-    label: "Affiliate commission paid",
-    value: "$124K",
-    caption: "on those attributed conversions",
-    icon: "tag" as const,
-  },
-  {
-    label: "AI-assisted revenue without affiliate",
-    value: "$970K",
-    caption: "no affiliate touchpoint observed",
-    icon: "globe" as const,
-  },
-] as const;
-
-/** Mock “Most common AI-assisted paths” rows. */
-const AI_ASSISTED_PATHS: PathRow[] = [
-  {
-    steps: [
-      { label: "AI", tone: "ai" },
-      { label: "Direct", tone: "direct" },
-      { label: "Purchase", tone: "purchase" },
-    ],
-    share: 29,
-    revenue: "$720K",
-  },
-  {
-    steps: [
-      { label: "AI", tone: "ai" },
-      { label: "Affiliate", tone: "affiliate" },
-      { label: "Purchase", tone: "purchase" },
-    ],
-    share: 24,
-    revenue: "$610K",
-  },
-  {
-    steps: [
-      { label: "Affiliate", tone: "affiliate" },
-      { label: "AI", tone: "ai" },
-      { label: "Direct", tone: "direct" },
-      { label: "Purchase", tone: "purchase" },
-    ],
-    share: 18,
-    revenue: "$470K",
-  },
-  {
-    steps: [
-      { label: "Paid search", tone: "paid" },
-      { label: "AI", tone: "ai" },
-      { label: "Purchase", tone: "purchase" },
-    ],
-    share: 12,
-    revenue: "$290K",
-  },
-  {
-    steps: [
-      { label: "AI", tone: "ai" },
-      { label: "Organic search", tone: "organic" },
-      { label: "Purchase", tone: "purchase" },
-    ],
-    share: 9,
-    revenue: "$220K",
-  },
-  {
-    steps: [{ label: "All other paths", tone: "other" }],
-    share: 8,
-    revenue: "$170K",
-    muted: true,
-  },
-];
-
-const STEP_STYLES: Record<
-  PathStep["tone"],
-  { bg: string; fg: string; dot: string }
-> = {
-  ai: {
-    bg: "var(--ai-background)",
-    fg: "var(--ai-foreground)",
-    dot: "var(--ai-accent)",
-  },
+const STEP_STYLES: Record<PathStepTone, { bg: string; fg: string; dot: string }> = {
+  ai: { bg: "var(--ai-background)", fg: "var(--ai-foreground)", dot: "var(--ai-accent)" },
   affiliate: {
     bg: "var(--info-bg, #DBEAFE)",
     fg: "var(--text-interactive, #0077DB)",
-    dot: "var(--chart-1)",
+    dot: chartTokens.primary,
   },
   direct: {
     bg: "var(--background-dimmed)",
     fg: "var(--text-default)",
-    dot: "var(--chart-3)",
+    dot: chartTokens.secondary,
   },
   purchase: {
-    bg: "var(--background-dimmed)",
-    fg: "var(--text-default)",
-    dot: "var(--chart-2)",
+    bg: "var(--success-bg)",
+    fg: "var(--success-default)",
+    dot: chartTokens.success,
   },
   paid: {
     bg: "var(--caution-bg, #FEF3C7)",
     fg: "var(--caution, #92400E)",
-    dot: "var(--caution, #F59E0B)",
+    dot: chartTokens.caution,
   },
   organic: {
     bg: "var(--success-bg)",
     fg: "var(--success-default)",
-    dot: "var(--success-border, #10B981)",
+    dot: chartTokens.tertiary,
   },
   other: {
     bg: "var(--background-dimmed)",
@@ -291,6 +92,22 @@ const STEP_STYLES: Record<
     dot: "var(--chart-4)",
   },
 };
+
+const EVIDENCE_STYLE: Record<
+  CommercePartner["evidence"],
+  { bg: string; fg: string }
+> = {
+  High: { bg: "var(--success-bg)", fg: "var(--success-default)" },
+  Medium: { bg: "var(--info-bg, #DBEAFE)", fg: "var(--text-interactive, #0077DB)" },
+  Low: { bg: "var(--caution-bg)", fg: "var(--caution)" },
+  Insufficient: { bg: "var(--background-dimmed)", fg: "var(--text-subdued)" },
+};
+
+function chartRoleColor(role: "primary" | "secondary" | "tertiary") {
+  if (role === "secondary") return chartTokens.secondary;
+  if (role === "tertiary") return chartTokens.tertiary;
+  return chartTokens.primary;
+}
 
 function PathPill({ step }: { step: PathStep }) {
   const s = STEP_STYLES[step.tone];
@@ -306,11 +123,7 @@ function PathPill({ step }: { step: PathStep }) {
         lineHeight: 1,
       }}
     >
-      <span
-        className="size-[6px] rounded-full shrink-0"
-        style={{ background: s.dot }}
-        aria-hidden
-      />
+      <span className="size-[6px] rounded-full shrink-0" style={{ background: s.dot }} aria-hidden />
       {step.label}
     </span>
   );
@@ -334,134 +147,1137 @@ function DeltaPill({ children }: { children: ReactNode }) {
   );
 }
 
-function PartnerMark() {
+function EvidenceBadge({ level }: { level: CommercePartner["evidence"] }) {
+  const s = EVIDENCE_STYLE[level];
   return (
     <span
-      className="inline-flex items-center justify-center size-[18px] rounded-[4px] shrink-0 font-['Sarabun',sans-serif]"
+      className="inline-flex h-[22px] items-center px-[8px] font-['Sarabun',sans-serif]"
       style={{
-        background: "var(--text-interactive, #0077DB)",
-        color: "#fff",
-        fontSize: "10px",
+        borderRadius: "var(--radius-button)",
+        background: s.bg,
+        color: s.fg,
+        fontSize: 11,
         fontWeight: 700,
       }}
-      aria-hidden
     >
-      P
+      {level}
     </span>
   );
 }
 
-function EconomicsIcon({ kind }: { kind: (typeof AFFILIATE_ECONOMICS)[number]["icon"] }) {
-  if (kind === "partner") return <PartnerMark />;
-  if (kind === "check") {
-    return <CheckCircle2 className="size-[16px] shrink-0" style={{ color: "var(--text-interactive, #0077DB)" }} aria-hidden />;
-  }
-  if (kind === "tag") {
-    return <Tag className="size-[16px] shrink-0" style={{ color: "var(--text-interactive, #0077DB)" }} aria-hidden />;
-  }
-  return <Globe2 className="size-[16px] shrink-0" style={{ color: "var(--text-interactive, #0077DB)" }} aria-hidden />;
-}
-
-function TopMetricCard({
-  metric,
-  selected,
-  onSelect,
+function SlideoutShell({
+  open,
+  onClose,
+  title,
+  eyebrow,
+  children,
 }: {
-  metric: (typeof TOP_METRICS)[number];
-  selected: boolean;
-  onSelect: () => void;
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  eyebrow: string;
+  children: ReactNode;
 }) {
-  const Icon = metric.icon;
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className="flex-1 min-w-[200px] text-left p-[16px] flex flex-col gap-[10px] relative transition-colors"
-      style={{
-        ...surfaceCardStyle,
-        border: selected
-          ? "1.5px solid var(--text-interactive, #0077DB)"
-          : "1px solid var(--border-default)",
-        background: "var(--background-on-surface)",
-      }}
-      aria-pressed={selected}
-    >
-      {selected && (
-        <span
-          className="absolute top-[12px] right-[12px] size-[10px] rounded-full"
-          style={{ background: "var(--text-interactive, #0077DB)" }}
-          aria-hidden
-        />
-      )}
-      <div className="flex items-center gap-[8px] pr-[16px]">
-        <Icon
-          className="size-[16px] shrink-0"
-          style={{ color: "var(--icon-default, var(--muted-foreground))" }}
-          aria-hidden
-        />
-        <span
-          className="font-['Sarabun',sans-serif] text-muted-foreground"
-          style={{ fontSize: "var(--text-sm)", fontWeight: 600, lineHeight: "1.3" }}
-        >
-          {metric.label}
-        </span>
-      </div>
-      <span
-        className="font-['Sarabun',sans-serif] text-foreground"
-        style={{ fontSize: "26px", fontWeight: 700, lineHeight: "1.2", letterSpacing: "-0.02em" }}
-      >
-        {metric.value}
-      </span>
-      <div className="flex items-center gap-[8px] flex-wrap">
-        <DeltaPill>{metric.delta}</DeltaPill>
-        <span
-          className="font-['Sarabun',sans-serif] text-muted-foreground"
-          style={{ fontSize: "12px", lineHeight: "1.3" }}
-        >
-          {metric.deltaSuffix}
-        </span>
-      </div>
-    </button>
-  );
-}
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
-function OverviewBody({ onOpenJourneyMix }: { onOpenJourneyMix: () => void }) {
-  const [selectedMetric, setSelectedMetric] = useState<(typeof TOP_METRICS)[number]["id"]>("revenue");
-  const [trendMetric, setTrendMetric] = useState<TrendMetric>("revenue");
-  const maxShare = Math.max(...AI_ASSISTED_PATHS.map((p) => p.share));
-  const trend = TREND_BY_METRIC[trendMetric];
+  if (!open) return null;
 
   return (
     <>
-      {/* Top metric cards */}
-      <div className="flex gap-[12px] w-full flex-wrap">
-        {TOP_METRICS.map((metric) => (
-          <TopMetricCard
-            key={metric.id}
-            metric={metric}
-            selected={selectedMetric === metric.id}
-            onSelect={() => {
-              setSelectedMetric(metric.id);
-              if (metric.id === "revenue" || metric.id === "conversions" || metric.id === "share") {
-                setTrendMetric(metric.id);
-              }
+      <button
+        type="button"
+        aria-label="Close slideout overlay"
+        className="fixed inset-0 z-[200]"
+        style={{ background: "color-mix(in srgb, var(--background-default) 45%, transparent)" }}
+        onClick={onClose}
+      />
+      <aside
+        className="fixed top-0 right-0 bottom-0 z-[201] flex w-full max-w-[480px] flex-col overflow-hidden bg-card"
+        style={{
+          borderLeft: "1px solid var(--border-default)",
+          boxShadow: "var(--elevation-lg, -8px 0 32px rgba(0,0,0,0.18))",
+          animation: "aicSlideIn 180ms ease-out",
+        }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+      >
+        <style>{`@keyframes aicSlideIn { from { transform: translateX(24px); opacity: 0.7; } to { transform: translateX(0); opacity: 1; } }`}</style>
+        <div
+          className="flex items-start justify-between gap-[12px] px-[20px] py-[16px]"
+          style={{ borderBottom: "1px solid var(--border-default)" }}
+        >
+          <div className="min-w-0 flex flex-col gap-[4px]">
+            <span
+              className="font-['Sarabun',sans-serif] text-muted-foreground"
+              style={{ fontSize: 12, fontWeight: 600 }}
+            >
+              {eyebrow}
+            </span>
+            <h2
+              className="m-0 font-['Sarabun',sans-serif] text-foreground"
+              style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.2 }}
+            >
+              {title}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex size-[36px] items-center justify-center rounded-[var(--radius-button)] text-muted-foreground hover:bg-[color:var(--background-hover)]"
+            aria-label="Close"
+          >
+            <X className="size-[18px]" />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto px-[20px] py-[16px] flex flex-col gap-[16px]">
+          {children}
+        </div>
+      </aside>
+    </>
+  );
+}
+
+function PathSlideout({
+  path,
+  onClose,
+}: {
+  path: CommercePath | null;
+  onClose: () => void;
+}) {
+  if (!path) return null;
+  return (
+    <SlideoutShell
+      open
+      onClose={onClose}
+      eyebrow="Path detail · sample journey"
+      title={path.steps.map((s) => s.label).join(" → ")}
+    >
+      <div className="flex items-center gap-[10px] flex-wrap">
+        <span
+          className="font-['Sarabun',sans-serif] text-foreground"
+          style={{ fontSize: 14, fontWeight: 700 }}
+        >
+          {path.share}% of AI-assisted
+        </span>
+        <span className="text-muted-foreground">·</span>
+        <span
+          className="font-['Sarabun',sans-serif] text-foreground"
+          style={{ fontSize: 14, fontWeight: 700 }}
+        >
+          {path.revenue}
+        </span>
+      </div>
+
+      <p
+        className="m-0 font-['Sarabun',sans-serif] text-muted-foreground"
+        style={{ fontSize: 13, lineHeight: 1.5 }}
+      >
+        One normalized sample from this path. Partner credit tags show who was present vs currently
+        attributed — not a recommendation to change last-click rules.
+      </p>
+
+      <div className="flex flex-col gap-[8px]">
+        <span className="text-foreground" style={widgetTitleStyle}>
+          Partners in this sample
+        </span>
+        {path.sample.partners.map((p) => (
+          <div
+            key={p.name + p.role}
+            className="flex items-start justify-between gap-[12px] p-[12px]"
+            style={{
+              borderRadius: "var(--radius)",
+              border: "1px solid var(--border-default)",
+              background: "var(--background-dimmed)",
             }}
-          />
+          >
+            <div className="min-w-0 flex flex-col gap-[2px]">
+              <span
+                className="font-['Sarabun',sans-serif] text-foreground"
+                style={{ fontSize: 14, fontWeight: 700 }}
+              >
+                {p.name}
+              </span>
+              <span
+                className="font-['Sarabun',sans-serif] text-muted-foreground"
+                style={{ fontSize: 12 }}
+              >
+                {p.role}
+              </span>
+            </div>
+            <span
+              className="shrink-0 inline-flex h-[22px] items-center px-[8px] font-['Sarabun',sans-serif]"
+              style={{
+                borderRadius: "var(--radius-button)",
+                fontSize: 11,
+                fontWeight: 700,
+                background:
+                  p.credit === "Credited"
+                    ? "var(--success-bg)"
+                    : p.credit === "Present only"
+                      ? "var(--info-bg, #DBEAFE)"
+                      : "var(--background-on-surface)",
+                color:
+                  p.credit === "Credited"
+                    ? "var(--success-default)"
+                    : p.credit === "Present only"
+                      ? "var(--text-interactive)"
+                      : "var(--text-subdued)",
+                border: "1px solid var(--border-default)",
+              }}
+            >
+              {p.credit}
+            </span>
+          </div>
         ))}
+      </div>
+
+      <div className="flex flex-col gap-[8px]">
+        <span className="text-foreground" style={widgetTitleStyle}>
+          Timeline
+        </span>
+        <ol className="m-0 flex list-none flex-col gap-[0] p-0">
+          {path.sample.timeline.map((step, i) => (
+            <li key={step.t + step.label} className="flex gap-[12px]">
+              <div className="flex w-[18px] flex-col items-center">
+                <span
+                  className="mt-[6px] size-[10px] rounded-full shrink-0"
+                  style={{ background: STEP_STYLES[step.tone].dot }}
+                />
+                {i < path.sample.timeline.length - 1 && (
+                  <span
+                    className="w-[2px] flex-1 min-h-[28px]"
+                    style={{ background: "var(--border-default)" }}
+                  />
+                )}
+              </div>
+              <div className="pb-[16px] min-w-0 flex-1">
+                <div className="flex items-center gap-[8px] flex-wrap">
+                  <PathPill step={{ label: step.label, tone: step.tone }} />
+                  <span
+                    className="font-['Sarabun',sans-serif] text-muted-foreground"
+                    style={{ fontSize: 12 }}
+                  >
+                    {step.t}
+                  </span>
+                </div>
+                <p
+                  className="mt-[6px] mb-0 font-['Sarabun',sans-serif] text-foreground"
+                  style={{ fontSize: 13, lineHeight: 1.45 }}
+                >
+                  {step.detail}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div
+        className="p-[14px] flex flex-col gap-[8px]"
+        style={{
+          borderRadius: "var(--radius)",
+          background: "var(--ai-background)",
+          border: "1px solid var(--ai-border)",
+        }}
+      >
+        <span
+          className="font-['Sarabun',sans-serif]"
+          style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "var(--ai-foreground)" }}
+        >
+          SUGGESTED ACTION
+        </span>
+        <p
+          className="m-0 font-['Sarabun',sans-serif]"
+          style={{ fontSize: 13, lineHeight: 1.45, color: "var(--ai-foreground)" }}
+        >
+          Use this path as evidence of observed AI participation. If an affiliate is Present only,
+          open Partner Participation to compare presence vs credit — do not reattribute from a single
+          sample.
+        </p>
+      </div>
+    </SlideoutShell>
+  );
+}
+
+function PartnerEvidenceSlideout({
+  partner,
+  onClose,
+}: {
+  partner: CommercePartner | null;
+  onClose: () => void;
+}) {
+  if (!partner) return null;
+  const rows: [string, string, string][] = [
+    ["Observed presence", `${partner.present.toLocaleString()} (${partner.presencePct}%)`, "AI-assisted journeys where partner appeared"],
+    ["Currently credited", `${partner.credited.toLocaleString()} (${partner.creditedSharePct}%)`, "Attributed under current last-click rules"],
+    ["AI-assisted revenue", `$${partner.revK}K`, "On journeys with this partner present"],
+    ["Commission paid", `$${partner.commissionK}K`, "On currently attributed conversions only"],
+    ["Enrichment", `${partner.enrich.toFixed(1)}×`, "Over-representation in AI paths vs baseline"],
+    ["Estimated influence", partner.estRange, partner.estRevRange === "—" ? "Not estimated for this evidence level" : `${partner.estRevRange} · modeled, not attributed`],
+    ["Top product", partner.topProd, partner.topCat],
+    ["Retrieval signal", partner.evidence, partner.retrieval],
+    ["Brand / product match", partner.match.split("—")[0]?.trim() || partner.match, partner.match],
+  ];
+
+  return (
+    <SlideoutShell
+      open
+      onClose={onClose}
+      eyebrow="Partner evidence detail"
+      title={partner.name}
+    >
+      <div className="flex items-center gap-[8px] flex-wrap">
+        <EvidenceBadge level={partner.evidence} />
+        <span
+          className="font-['Sarabun',sans-serif] text-muted-foreground"
+          style={{ fontSize: 12 }}
+        >
+          {partner.type}
+        </span>
+      </div>
+
+      <p
+        className="m-0 font-['Sarabun',sans-serif] text-foreground"
+        style={{ fontSize: 14, lineHeight: 1.5 }}
+      >
+        {partner.name}{" "}
+        {partner.enrich >= 2.5
+          ? `over-indexes in AI-assisted journeys (${partner.enrich.toFixed(1)}× enrichment).`
+          : partner.evidence === "Insufficient"
+            ? "has weak AI retrieval / linkage — shown for awareness, not bonus-eligible."
+            : "participates in AI-assisted journeys; compare presence vs current credit before acting."}{" "}
+        Position split first / mid / last: {partner.split.join(" / ")}%.
+      </p>
+
+      <div className="flex flex-col">
+        {rows.map(([label, status, notes]) => (
+          <div
+            key={label}
+            className="flex flex-col gap-[4px] py-[10px]"
+            style={{ borderBottom: "1px solid var(--border-default)" }}
+          >
+            <div className="flex items-start justify-between gap-[12px]">
+              <span
+                className="font-['Sarabun',sans-serif] text-foreground"
+                style={{ fontSize: 13, fontWeight: 700 }}
+              >
+                {label}
+              </span>
+              <span
+                className="font-['Sarabun',sans-serif] text-foreground text-right"
+                style={{ fontSize: 13, fontWeight: 700 }}
+              >
+                {status}
+              </span>
+            </div>
+            <span
+              className="font-['Sarabun',sans-serif] text-muted-foreground"
+              style={{ fontSize: 12, lineHeight: 1.4 }}
+            >
+              {notes}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div
+        className="p-[14px] flex flex-col gap-[8px]"
+        style={{
+          borderRadius: "var(--radius)",
+          background: "var(--background-dimmed)",
+          border: "1px solid var(--border-default)",
+        }}
+      >
+        <span
+          className="font-['Sarabun',sans-serif] text-muted-foreground"
+          style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em" }}
+        >
+          SUGGESTED BRAND ACTION
+        </span>
+        <p
+          className="m-0 font-['Sarabun',sans-serif] text-foreground"
+          style={{ fontSize: 14, lineHeight: 1.45 }}
+        >
+          {partner.enrich >= 2.5 && partner.evidence !== "Insufficient"
+            ? `Consider a GEO / content brief with ${partner.name} on ${partner.topProd}. Do not activate an AI influence bonus on Modeled ranges alone.`
+            : partner.evidence === "Insufficient"
+              ? `Keep monitoring ${partner.name}. Encourage retrieval telemetry before reconsidering eligibility.`
+              : `Use ${partner.name} detail for investigation. Compare to enrichment leaders before changing contracts.`}
+        </p>
+      </div>
+    </SlideoutShell>
+  );
+}
+
+type OpportunityFlowId =
+  | "lookalike-content"
+  | "invite-review-publishers"
+  | "recruit-content-partners"
+  | "find-running-reviewers"
+  | "geo-brief"
+  | "send-geo-brief"
+  | "brief-running-skus"
+  | "keep-coupon-terms"
+  | "compare-content-partners";
+
+type OpportunityFlowState = {
+  flow: OpportunityFlowId;
+  insight: TvrInsight;
+} | null;
+
+const LOOKALIKE_CANDIDATES = [
+  {
+    name: "Outside Online",
+    type: "Content & review",
+    why: "Running + outdoor gear · 82% topic overlap with Runner's World",
+    audience: "4.1M monthly",
+    score: 94,
+  },
+  {
+    name: "Competitor · Women's Running",
+    type: "Content & review",
+    why: "SKU match on Ultraboost / Adizero · strong AI citation rate",
+    audience: "1.8M monthly",
+    score: 91,
+  },
+  {
+    name: "GearJunkie",
+    type: "Content & review",
+    why: "High retrieval on trail footwear · mid-funnel briefs",
+    audience: "2.6M monthly",
+    score: 88,
+  },
+  {
+    name: "Believe in the Run",
+    type: "Review",
+    why: "Deep Ultraboost product reviews · affiliate-ready",
+    audience: "920K monthly",
+    score: 86,
+  },
+];
+
+const RUNNING_REVIEWERS = [
+  {
+    name: "Men's Health Gear Lab",
+    type: "Content & review",
+    why: "Already co-occurs in 18% of Running Shoes AI paths",
+    audience: "6.2M monthly",
+    score: 93,
+  },
+  {
+    name: "Runner's World",
+    type: "Content & review",
+    why: "Seed partner · 3.5× enrichment · invite lookalikes from this",
+    audience: "12M monthly",
+    score: 99,
+  },
+  {
+    name: "Fleet Feet editorial",
+    type: "Retail + content",
+    why: "Store + review hybrid · strong Adizero Boston coverage",
+    audience: "1.1M monthly",
+    score: 84,
+  },
+];
+
+function OpportunityFlowSlideout({
+  state,
+  onClose,
+  onOpenPartner,
+  onGoPartners,
+}: {
+  state: OpportunityFlowState;
+  onClose: () => void;
+  onOpenPartner: (id: string) => void;
+  onGoPartners: () => void;
+}) {
+  const [selected, setSelected] = useState<string[]>([]);
+  const [sent, setSent] = useState(false);
+  const [note, setNote] = useState("");
+
+  useEffect(() => {
+    setSelected([]);
+    setSent(false);
+    setNote("");
+  }, [state?.flow, state?.insight.steerId]);
+
+  if (!state) return null;
+
+  const { flow, insight } = state;
+  const toggle = (name: string) => {
+    setSelected((prev) =>
+      prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name],
+    );
+  };
+
+  const isDiscover =
+    flow === "lookalike-content" ||
+    flow === "invite-review-publishers" ||
+    flow === "recruit-content-partners" ||
+    flow === "find-running-reviewers";
+
+  const isBrief =
+    flow === "geo-brief" || flow === "send-geo-brief" || flow === "brief-running-skus";
+
+  const candidates =
+    flow === "find-running-reviewers" ? RUNNING_REVIEWERS : LOOKALIKE_CANDIDATES;
+
+  const eyebrow =
+    flow === "keep-coupon-terms"
+      ? "Contracting · confirm stance"
+      : flow === "compare-content-partners"
+        ? "Compare · enrichment leaders"
+        : isBrief
+          ? "Relationship · draft brief"
+          : "Discover · lookalike partners";
+
+  const title =
+    flow === "keep-coupon-terms"
+      ? "Keep current coupon terms"
+      : flow === "compare-content-partners"
+        ? "Content vs coupon partners"
+        : flow === "geo-brief" || flow === "send-geo-brief"
+          ? "GEO content brief"
+          : flow === "brief-running-skus"
+            ? "Brief running partners on top SKUs"
+            : flow === "find-running-reviewers"
+              ? "Find more running reviewers"
+              : flow === "invite-review-publishers"
+                ? "Invite similar review publishers"
+                : flow === "recruit-content-partners"
+                  ? "Recruit similar content partners"
+                  : "Find lookalike content partners";
+
+  return (
+    <SlideoutShell open onClose={onClose} eyebrow={eyebrow} title={title}>
+      <p
+        className="m-0 font-['Sarabun',sans-serif] text-muted-foreground"
+        style={{ fontSize: 13, lineHeight: 1.5 }}
+      >
+        From insight · <span style={{ fontWeight: 600, color: "var(--text-default)" }}>{insight.headline}</span>
+      </p>
+
+      {isDiscover && (
+        <>
+          <p
+            className="m-0 font-['Sarabun',sans-serif] text-foreground"
+            style={{ fontSize: 14, lineHeight: 1.5 }}
+          >
+            Select partners to invite or shortlist. Matches are scored on topic overlap with Runner&apos;s
+            World / Hypebeast enrichment leaders — not a payout recommendation.
+          </p>
+          <div className="flex flex-col gap-[8px]">
+            {candidates.map((c) => {
+              const checked = selected.includes(c.name);
+              return (
+                <button
+                  key={c.name}
+                  type="button"
+                  onClick={() => toggle(c.name)}
+                  className="flex w-full items-start gap-[12px] p-[12px] text-left"
+                  style={{
+                    borderRadius: "var(--radius)",
+                    border: checked
+                      ? "1.5px solid var(--text-interactive, #0077DB)"
+                      : "1px solid var(--border-default)",
+                    background: checked
+                      ? "color-mix(in srgb, var(--accent, #0077DB) 6%, var(--background-on-surface))"
+                      : "var(--background-dimmed)",
+                  }}
+                >
+                  <span
+                    className="mt-[2px] inline-flex size-[18px] shrink-0 items-center justify-center rounded-[4px]"
+                    style={{
+                      border: "1px solid var(--border-default)",
+                      background: checked ? "var(--interactive-default, #0077DB)" : "var(--background-on-surface)",
+                      color: checked ? "#fff" : "transparent",
+                      fontSize: 12,
+                      fontWeight: 700,
+                    }}
+                    aria-hidden
+                  >
+                    ✓
+                  </span>
+                  <div className="min-w-0 flex-1 flex flex-col gap-[4px]">
+                    <div className="flex items-center justify-between gap-[8px]">
+                      <span
+                        className="font-['Sarabun',sans-serif] text-foreground"
+                        style={{ fontSize: 14, fontWeight: 700 }}
+                      >
+                        {c.name}
+                      </span>
+                      <span
+                        className="font-['Sarabun',sans-serif] text-[color:var(--text-interactive)]"
+                        style={{ fontSize: 12, fontWeight: 700 }}
+                      >
+                        {c.score}% match
+                      </span>
+                    </div>
+                    <span
+                      className="font-['Sarabun',sans-serif] text-muted-foreground"
+                      style={{ fontSize: 12 }}
+                    >
+                      {c.type} · {c.audience}
+                    </span>
+                    <span
+                      className="font-['Sarabun',sans-serif] text-foreground"
+                      style={{ fontSize: 13, lineHeight: 1.4 }}
+                    >
+                      {c.why}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          {sent ? (
+            <div
+              className="p-[14px] flex flex-col gap-[6px]"
+              style={{
+                borderRadius: "var(--radius)",
+                background: "var(--success-bg)",
+                border: "1px solid var(--border-default)",
+              }}
+            >
+              <span
+                className="font-['Sarabun',sans-serif]"
+                style={{ fontSize: 14, fontWeight: 700, color: "var(--success-default)" }}
+              >
+                Invites queued
+              </span>
+              <p
+                className="m-0 font-['Sarabun',sans-serif] text-foreground"
+                style={{ fontSize: 13, lineHeight: 1.45 }}
+              >
+                {selected.length} partner{selected.length === 1 ? "" : "s"} added to Discover shortlist.
+                Outreach drafts open in Partner Intelligence (prototype).
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-[8px] mt-auto">
+              <Button
+                className="h-[36px] rounded-button px-[14px]"
+                disabled={selected.length === 0}
+                onClick={() => setSent(true)}
+              >
+                Invite selected ({selected.length})
+              </Button>
+              <Button
+                variant="secondary"
+                className="h-[36px] rounded-button px-[14px]"
+                onClick={() => {
+                  setSelected(candidates.map((c) => c.name));
+                }}
+              >
+                Select all
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+
+      {isBrief && (
+        <>
+          <div
+            className="p-[12px] flex flex-col gap-[6px]"
+            style={{
+              borderRadius: "var(--radius)",
+              background: "var(--background-dimmed)",
+              border: "1px solid var(--border-default)",
+            }}
+          >
+            <span className="text-foreground" style={widgetTitleStyle}>
+              Recipients
+            </span>
+            <span
+              className="font-['Sarabun',sans-serif] text-foreground"
+              style={{ fontSize: 14 }}
+            >
+              {flow === "brief-running-skus"
+                ? "Runner's World · Men's Health · Believe in the Run"
+                : "Runner's World · Hypebeast"}
+            </span>
+            <span
+              className="font-['Sarabun',sans-serif] text-muted-foreground"
+              style={{ fontSize: 12 }}
+            >
+              {flow === "brief-running-skus"
+                ? "Focus SKUs: Ultraboost 5 · Adizero Boston 12"
+                : "Focus: AI-citable product pages + retrieval-friendly FAQs"}
+            </span>
+          </div>
+          <label className="flex flex-col gap-[6px]">
+            <span className="text-foreground" style={widgetTitleStyle}>
+              Brief notes
+            </span>
+            <textarea
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={5}
+              placeholder={
+                flow === "brief-running-skus"
+                  ? "Ask partners to cover Ultraboost 5 and Adizero Boston 12 with structured specs AI assistants can cite…"
+                  : "Ask partners to publish GEO-ready reviews (clear product names, specs, FAQs) that AI crawlers can retrieve…"
+              }
+              className="w-full resize-y rounded-[var(--radius)] px-[12px] py-[10px] font-['Sarabun',sans-serif] text-foreground"
+              style={{
+                fontSize: 14,
+                lineHeight: 1.45,
+                border: "1px solid var(--border-default)",
+                background: "var(--background-on-surface)",
+              }}
+            />
+          </label>
+          {sent ? (
+            <div
+              className="p-[14px] flex flex-col gap-[6px]"
+              style={{
+                borderRadius: "var(--radius)",
+                background: "var(--success-bg)",
+                border: "1px solid var(--border-default)",
+              }}
+            >
+              <span
+                className="font-['Sarabun',sans-serif]"
+                style={{ fontSize: 14, fontWeight: 700, color: "var(--success-default)" }}
+              >
+                Brief drafted
+              </span>
+              <p
+                className="m-0 font-['Sarabun',sans-serif] text-foreground"
+                style={{ fontSize: 13, lineHeight: 1.45 }}
+              >
+                Message saved as a draft in Partner Messages. No contract or payout change was made.
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-[8px]">
+              <Button className="h-[36px] rounded-button px-[14px]" onClick={() => setSent(true)}>
+                Send draft brief
+              </Button>
+              <Button
+                variant="secondary"
+                className="h-[36px] rounded-button px-[14px]"
+                onClick={() => onOpenPartner("rw")}
+              >
+                Preview Runner&apos;s World
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+
+      {flow === "keep-coupon-terms" && (
+        <>
+          <p
+            className="m-0 font-['Sarabun',sans-serif] text-foreground"
+            style={{ fontSize: 14, lineHeight: 1.5 }}
+          >
+            RetailMeNot and Rakuten show ~1.0× AI enrichment with Insufficient evidence. Keeping current
+            coupon / loyalty terms avoids over-paying on last-click while you invest in content partners
+            that over-index in AI journeys.
+          </p>
+          <div className="flex flex-col gap-[8px]">
+            {[
+              ["RetailMeNot", "Credited heavy · enrich 1.0× · Insufficient"],
+              ["Rakuten", "Credited heavy · enrich 1.0× · Insufficient"],
+            ].map(([name, detail]) => (
+              <div
+                key={name}
+                className="flex items-center justify-between gap-[12px] p-[12px]"
+                style={{
+                  borderRadius: "var(--radius)",
+                  border: "1px solid var(--border-default)",
+                  background: "var(--background-dimmed)",
+                }}
+              >
+                <div className="flex flex-col gap-[2px]">
+                  <span
+                    className="font-['Sarabun',sans-serif] text-foreground"
+                    style={{ fontSize: 14, fontWeight: 700 }}
+                  >
+                    {name}
+                  </span>
+                  <span
+                    className="font-['Sarabun',sans-serif] text-muted-foreground"
+                    style={{ fontSize: 12 }}
+                  >
+                    {detail}
+                  </span>
+                </div>
+                <span
+                  className="shrink-0 inline-flex h-[22px] items-center px-[8px] font-['Sarabun',sans-serif]"
+                  style={{
+                    borderRadius: "var(--radius-button)",
+                    fontSize: 11,
+                    fontWeight: 700,
+                    background: "var(--background-on-surface)",
+                    border: "1px solid var(--border-default)",
+                    color: "var(--text-subdued)",
+                  }}
+                >
+                  No change
+                </span>
+              </div>
+            ))}
+          </div>
+          {sent ? (
+            <div
+              className="p-[14px]"
+              style={{
+                borderRadius: "var(--radius)",
+                background: "var(--success-bg)",
+                border: "1px solid var(--border-default)",
+              }}
+            >
+              <p
+                className="m-0 font-['Sarabun',sans-serif] text-foreground"
+                style={{ fontSize: 13, lineHeight: 1.45 }}
+              >
+                Stance logged: keep coupon terms. Steer marked complete for this period.
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-[8px]">
+              <Button className="h-[36px] rounded-button px-[14px]" onClick={() => setSent(true)}>
+                Confirm keep terms
+              </Button>
+              <Button
+                variant="secondary"
+                className="h-[36px] rounded-button px-[14px]"
+                onClick={onGoPartners}
+              >
+                Review partners table
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+
+      {flow === "compare-content-partners" && (
+        <>
+          <p
+            className="m-0 font-['Sarabun',sans-serif] text-foreground"
+            style={{ fontSize: 14, lineHeight: 1.5 }}
+          >
+            Side-by-side enrichment: content partners over-index in AI paths; coupon partners take
+            credited share without AI signal. Use this before any bonus discussion.
+          </p>
+          <div className="flex flex-col gap-[8px]">
+            {[
+              {
+                name: "Runner's World",
+                enrich: "3.5×",
+                role: "Content · High evidence",
+                tone: "good" as const,
+              },
+              {
+                name: "Hypebeast",
+                enrich: "2.9×",
+                role: "Content · Medium evidence",
+                tone: "good" as const,
+              },
+              {
+                name: "RetailMeNot",
+                enrich: "1.0×",
+                role: "Coupon · Insufficient",
+                tone: "warn" as const,
+              },
+              {
+                name: "Rakuten",
+                enrich: "1.0×",
+                role: "Loyalty · Insufficient",
+                tone: "warn" as const,
+              },
+            ].map((row) => (
+              <button
+                key={row.name}
+                type="button"
+                onClick={() => {
+                  const id =
+                    row.name === "Runner's World"
+                      ? "rw"
+                      : row.name === "Hypebeast"
+                        ? "hb"
+                        : row.name === "RetailMeNot"
+                          ? "rmn"
+                          : "rak";
+                  onOpenPartner(id);
+                }}
+                className="flex w-full items-center justify-between gap-[12px] p-[12px] text-left"
+                style={{
+                  borderRadius: "var(--radius)",
+                  border: "1px solid var(--border-default)",
+                  background: "var(--background-dimmed)",
+                }}
+              >
+                <div className="flex flex-col gap-[2px]">
+                  <span
+                    className="font-['Sarabun',sans-serif] text-foreground"
+                    style={{ fontSize: 14, fontWeight: 700 }}
+                  >
+                    {row.name}
+                  </span>
+                  <span
+                    className="font-['Sarabun',sans-serif] text-muted-foreground"
+                    style={{ fontSize: 12 }}
+                  >
+                    {row.role}
+                  </span>
+                </div>
+                <span
+                  className="font-['Sarabun',sans-serif]"
+                  style={{
+                    fontSize: 16,
+                    fontWeight: 700,
+                    color:
+                      row.tone === "good"
+                        ? "var(--success-default)"
+                        : "var(--caution, #92400E)",
+                  }}
+                >
+                  {row.enrich}
+                </span>
+              </button>
+            ))}
+          </div>
+          <Button className="h-[36px] rounded-button px-[14px] self-start" onClick={onGoPartners}>
+            Open full partners table
+          </Button>
+        </>
+      )}
+    </SlideoutShell>
+  );
+}
+
+function PathsTable({
+  onSelect,
+  compact,
+}: {
+  onSelect: (path: CommercePath) => void;
+  compact?: boolean;
+}) {
+  const maxShare = Math.max(...AIC_PATHS.map((p) => p.share));
+  return (
+    <div className="flex flex-col">
+      {!compact && (
+        <div
+          className="flex items-center gap-[16px] py-[8px] px-[4px]"
+          style={{ borderBottom: "1px solid var(--border-default)" }}
+        >
+          <span
+            className="flex-[1.4] font-['Sarabun',sans-serif] text-muted-foreground"
+            style={{ fontSize: 12, fontWeight: 700 }}
+          >
+            Path
+          </span>
+          <span
+            className="w-[220px] font-['Sarabun',sans-serif] text-muted-foreground text-right"
+            style={{ fontSize: 12, fontWeight: 700 }}
+          >
+            Share · Revenue
+          </span>
+        </div>
+      )}
+      {AIC_PATHS.map((row) => (
+        <button
+          key={row.id}
+          type="button"
+          onClick={() => onSelect(row)}
+          className="flex items-center gap-[16px] py-[12px] w-full text-left hover:bg-[color:var(--background-hover)] transition-colors px-[4px] -mx-[4px] rounded-[var(--radius)]"
+          style={{ borderBottom: "1px solid var(--border-default)" }}
+        >
+          <div className="flex items-center gap-[6px] flex-wrap min-w-0 flex-[1.4]">
+            {row.steps.map((step, i) => (
+              <span key={`${step.label}-${i}`} className="inline-flex items-center gap-[6px]">
+                {i > 0 && (
+                  <span className="text-muted-foreground" aria-hidden>
+                    →
+                  </span>
+                )}
+                <PathPill step={step} />
+              </span>
+            ))}
+          </div>
+          <div className="flex items-center gap-[12px] shrink-0 w-[220px]">
+            <div
+              className="flex-1 h-[8px] overflow-hidden"
+              style={{
+                background: "var(--background-dimmed)",
+                borderRadius: "var(--radius-button)",
+              }}
+            >
+              <div
+                className="h-full"
+                style={{
+                  width: `${(row.share / maxShare) * 100}%`,
+                  background: row.muted ? "var(--chart-4)" : chartTokens.primary,
+                  borderRadius: "var(--radius-button)",
+                }}
+              />
+            </div>
+            <span
+              className="font-['Sarabun',sans-serif] text-foreground w-[36px] text-right"
+              style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}
+            >
+              {row.share}%
+            </span>
+            <span
+              className="font-['Sarabun',sans-serif] text-foreground w-[52px] text-right"
+              style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}
+            >
+              {row.revenue}
+            </span>
+            <ChevronRight className="size-[14px] text-muted-foreground" aria-hidden />
+          </div>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function OverviewBody({
+  onOpenJourneyMix,
+  onOpenPath,
+}: {
+  onOpenJourneyMix: () => void;
+  onOpenPath: (path: CommercePath) => void;
+}) {
+  const [selectedMetric, setSelectedMetric] = useState<(typeof AIC_KPIS)[number]["id"]>("revenue");
+  const [trendMetric, setTrendMetric] = useState<TrendMetric>("revenue");
+  const trend = AIC_TREND[trendMetric];
+
+  return (
+    <>
+      <div
+        className="w-full p-[16px] flex flex-col gap-[8px]"
+        style={{
+          ...surfaceCardStyle,
+          background: "color-mix(in srgb, var(--accent, #0077DB) 6%, var(--background-on-surface))",
+          borderColor: "var(--accent, #0077DB)",
+        }}
+      >
+        <span className="text-foreground" style={widgetTitleStyle}>
+          In plain English
+        </span>
+        <p
+          className="m-0 font-['Sarabun',sans-serif] text-foreground"
+          style={{ fontSize: 14, lineHeight: 1.5 }}
+        >
+          Shoppers who interacted with an AI assistant before buying show up here. That is{" "}
+          <strong style={{ fontWeight: 700 }}>observed participation</strong> — not causal proof, not
+          commission to AI, and not a reason to change last-click credit by itself.
+        </p>
+        <div className="flex flex-wrap gap-[8px] mt-[4px]">
+          {["1 · Observe AI in the journey", "2 · See partners present vs credited", "3 · Use modeled ranges as directional only"].map(
+            (step) => (
+              <span
+                key={step}
+                className="inline-flex h-[28px] items-center px-[10px] font-['Sarabun',sans-serif]"
+                style={{
+                  borderRadius: "var(--radius-button)",
+                  background: "var(--background-on-surface)",
+                  border: "1px solid var(--border-default)",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: "var(--text-default)",
+                }}
+              >
+                {step}
+              </span>
+            ),
+          )}
+        </div>
+      </div>
+
+      <div className="flex gap-[12px] w-full flex-wrap">
+        {AIC_KPIS.map((metric) => {
+          const selected = selectedMetric === metric.id;
+          const Icon =
+            metric.id === "revenue"
+              ? DollarSign
+              : metric.id === "conversions"
+                ? CheckCircle2
+                : metric.id === "share"
+                  ? BarChart3
+                  : Tag;
+          return (
+            <button
+              key={metric.id}
+              type="button"
+              onClick={() => {
+                setSelectedMetric(metric.id);
+                if (metric.id !== "aov") setTrendMetric(metric.id);
+              }}
+              className="flex-1 min-w-[200px] text-left p-[16px] flex flex-col gap-[8px] relative"
+              style={{
+                ...surfaceCardStyle,
+                border: selected
+                  ? "1.5px solid var(--text-interactive, #0077DB)"
+                  : "1px solid var(--border-default)",
+              }}
+              aria-pressed={selected}
+            >
+              {selected && (
+                <span
+                  className="absolute top-[12px] right-[12px] size-[10px] rounded-full"
+                  style={{ background: "var(--text-interactive, #0077DB)" }}
+                />
+              )}
+              <div className="flex items-center gap-[8px] pr-[16px]">
+                <Icon className="size-[16px] text-muted-foreground" aria-hidden />
+                <span
+                  className="font-['Sarabun',sans-serif] text-muted-foreground"
+                  style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}
+                >
+                  {metric.label}
+                </span>
+              </div>
+              <span
+                className="font-['Sarabun',sans-serif] text-foreground"
+                style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em" }}
+              >
+                {metric.value}
+              </span>
+              <div className="flex items-center gap-[8px] flex-wrap">
+                <DeltaPill>{metric.delta}</DeltaPill>
+                <span
+                  className="font-['Sarabun',sans-serif] text-muted-foreground"
+                  style={{ fontSize: 12 }}
+                >
+                  {metric.deltaSuffix}
+                </span>
+              </div>
+              <span
+                className="font-['Sarabun',sans-serif] text-muted-foreground"
+                style={{ fontSize: 12, lineHeight: 1.35 }}
+              >
+                {metric.helper}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <p
         className="flex items-start gap-[8px] w-full font-['Sarabun',sans-serif] text-muted-foreground"
-        style={{ fontSize: "var(--text-sm)", lineHeight: "1.5" }}
+        style={{ fontSize: "var(--text-sm)", lineHeight: 1.5 }}
       >
         <Info className="size-[14px] shrink-0 mt-[2px]" aria-hidden />
         <span>
-          AI-Assisted = at least one observed AI-origin touchpoint appeared before conversion. This is
-          observed participation — not a causal, incremental, or attributed measure.
+          Methodology AIC v0.1 · Complete data · Partner estimates available when evidence is High /
+          Medium. Modeled ranges are directional — not attributed payouts.
         </span>
       </p>
 
-      {/* Trend + Overlap */}
       <div className="flex gap-[12px] w-full flex-col xl:flex-row">
         <div className="flex-[2] min-w-0 p-[20px] flex flex-col gap-[14px]" style={surfaceCardStyle}>
           <div className="flex items-start justify-between gap-[12px] flex-wrap">
@@ -472,34 +1288,33 @@ function OverviewBody({ onOpenJourneyMix }: { onOpenJourneyMix: () => void }) {
               <div className="flex items-center gap-[8px] flex-wrap">
                 <span
                   className="font-['Sarabun',sans-serif] text-foreground"
-                  style={{ fontSize: "22px", fontWeight: 700, letterSpacing: "-0.02em" }}
+                  style={{ fontSize: 22, fontWeight: 700 }}
                 >
                   {trend.value}
                 </span>
                 <DeltaPill>{trend.delta}</DeltaPill>
                 <span
                   className="font-['Sarabun',sans-serif] text-muted-foreground"
-                  style={{ fontSize: "12px" }}
+                  style={{ fontSize: 12 }}
                 >
                   {trend.prior}
                 </span>
               </div>
             </div>
             <div
-              className="inline-flex p-[3px] shrink-0"
+              className="inline-flex p-[3px]"
               style={{
                 borderRadius: "var(--radius-button)",
                 background: "var(--background-dimmed)",
                 border: "1px solid var(--border-default)",
               }}
               role="tablist"
-              aria-label="Trend metric"
             >
               {(
                 [
                   ["revenue", "Revenue"],
                   ["conversions", "Conversions"],
-                  ["share", "Revenue share"],
+                  ["share", "Share"],
                 ] as const
               ).map(([id, label]) => (
                 <button
@@ -511,14 +1326,13 @@ function OverviewBody({ onOpenJourneyMix }: { onOpenJourneyMix: () => void }) {
                     setTrendMetric(id);
                     setSelectedMetric(id);
                   }}
-                  className="h-[28px] px-[10px] font-['Sarabun',sans-serif] transition-colors"
+                  className="h-[28px] px-[10px] font-['Sarabun',sans-serif]"
                   style={{
                     borderRadius: "calc(var(--radius-button) - 2px)",
                     background: trendMetric === id ? "var(--background-on-surface)" : "transparent",
                     color: trendMetric === id ? "var(--text-default)" : "var(--text-subdued)",
-                    fontSize: "12px",
+                    fontSize: 12,
                     fontWeight: 600,
-                    boxShadow: trendMetric === id ? "var(--elevation-sm, 0 1px 2px rgba(0,0,0,0.06))" : "none",
                   }}
                 >
                   {label}
@@ -528,11 +1342,11 @@ function OverviewBody({ onOpenJourneyMix }: { onOpenJourneyMix: () => void }) {
           </div>
 
           <ResponsiveContainer width="100%" height={220}>
-            <ComposedChart data={trend.data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+            <ComposedChart data={[...trend.data]} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
               <defs>
                 <linearGradient id="aicTrendFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.18} />
-                  <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0} />
+                  <stop offset="0%" stopColor={chartTokens.primary} stopOpacity={0.18} />
+                  <stop offset="100%" stopColor={chartTokens.primary} stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid
@@ -572,129 +1386,98 @@ function OverviewBody({ onOpenJourneyMix }: { onOpenJourneyMix: () => void }) {
                 type="monotone"
                 dataKey="prior"
                 name="prior"
-                stroke="var(--chart-4, #C4C7CE)"
+                stroke="var(--chart-4)"
                 strokeWidth={2}
                 strokeDasharray="5 5"
                 dot={false}
-                activeDot={{ r: 3, strokeWidth: 0 }}
               />
               <Line
                 type="monotone"
                 dataKey="current"
                 name="current"
-                stroke="var(--chart-1)"
+                stroke={chartTokens.primary}
                 strokeWidth={2.5}
-                dot={{ r: 3.5, fill: "var(--chart-1)", strokeWidth: 0 }}
-                activeDot={{ r: 5, strokeWidth: 0, fill: "var(--chart-1)" }}
+                dot={{ r: 3.5, fill: chartTokens.primary, strokeWidth: 0 }}
               />
             </ComposedChart>
           </ResponsiveContainer>
 
           <div className="flex items-center gap-[16px]">
-            <span className="inline-flex items-center gap-[6px] font-['Sarabun',sans-serif] text-muted-foreground" style={{ fontSize: "12px" }}>
-              <span className="w-[16px] h-[2px] rounded-full" style={{ background: "var(--chart-1)" }} aria-hidden />
-              This period
+            <span
+              className="inline-flex items-center gap-[6px] font-['Sarabun',sans-serif] text-muted-foreground"
+              style={{ fontSize: 12 }}
+            >
+              <span
+                className="w-[16px] h-[2px] rounded-full"
+                style={{ background: chartTokens.primary }}
+              />
+              This period · primary
             </span>
-            <span className="inline-flex items-center gap-[6px] font-['Sarabun',sans-serif] text-muted-foreground" style={{ fontSize: "12px" }}>
+            <span
+              className="inline-flex items-center gap-[6px] font-['Sarabun',sans-serif] text-muted-foreground"
+              style={{ fontSize: 12 }}
+            >
               <span
                 className="w-[16px] h-0 border-t-[2px] border-dashed"
-                style={{ borderColor: "var(--chart-4, #C4C7CE)" }}
-                aria-hidden
+                style={{ borderColor: "var(--chart-4)" }}
               />
-              Prior period
+              Prior · secondary reference
             </span>
           </div>
         </div>
 
         <div className="flex-1 min-w-[280px] p-[20px] flex flex-col gap-[14px]" style={surfaceCardStyle}>
           <div className="flex flex-col gap-[4px]">
-            <div className="flex items-center gap-[8px]">
-              <PartnerMark />
-              <span className="text-foreground" style={widgetTitleStyle}>
-                AI + Affiliate overlap
-              </span>
-            </div>
+            <span className="text-foreground" style={widgetTitleStyle}>
+              AI + Affiliate overlap
+            </span>
             <p
               className="font-['Sarabun',sans-serif] text-muted-foreground"
-              style={{ fontSize: "var(--text-sm)", lineHeight: "1.4" }}
+              style={{ fontSize: "var(--text-sm)", lineHeight: 1.4 }}
             >
               Mutually exclusive split of AI-assisted revenue.
             </p>
           </div>
-
           <div
             className="flex w-full h-[14px] overflow-hidden"
             style={{ borderRadius: "var(--radius-button)" }}
-            role="img"
-            aria-label="AI-assisted revenue overlap: 61% with affiliate, 39% without"
           >
-            <div style={{ width: "61%", background: "var(--chart-1)" }} />
-            <div
-              style={{
-                width: "39%",
-                background: "linear-gradient(90deg, var(--chart-1) 0%, var(--chart-3) 100%)",
-              }}
-            />
+            <div style={{ width: "61%", background: chartTokens.primary }} />
+            <div style={{ width: "39%", background: chartTokens.secondary }} />
           </div>
-
-          <div className="flex flex-col gap-[4px]">
-            {OVERLAP_SEGMENTS.map((seg) => (
-              <button
-                key={seg.id}
-                type="button"
-                className="flex items-center gap-[10px] py-[10px] px-[4px] -mx-[4px] rounded-[var(--radius)] text-left hover:bg-[color:var(--background-hover)] transition-colors"
-              >
+          {AIC_OVERLAP.map((seg) => (
+            <div key={seg.id} className="flex items-center gap-[10px] py-[6px]">
+              <span
+                className="size-[10px] rounded-[2px] shrink-0"
+                style={{
+                  background: seg.id === "with-affiliate" ? chartTokens.primary : chartTokens.secondary,
+                }}
+              />
+              <span className="flex-1 min-w-0 flex flex-col gap-[2px]">
                 <span
-                  className="size-[10px] rounded-[2px] shrink-0"
-                  style={{ background: seg.color }}
-                  aria-hidden
-                />
-                <span className="flex-1 min-w-0 flex flex-col gap-[2px]">
-                  <span
-                    className="font-['Sarabun',sans-serif] text-foreground"
-                    style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}
-                  >
-                    {seg.label}
-                  </span>
-                  <span
-                    className="font-['Sarabun',sans-serif] text-muted-foreground"
-                    style={{ fontSize: "12px", lineHeight: "1.3" }}
-                  >
-                    {seg.detail}
-                  </span>
-                </span>
-                <span
-                  className="font-['Sarabun',sans-serif] text-foreground shrink-0"
-                  style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}
+                  className="font-['Sarabun',sans-serif] text-foreground"
+                  style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}
                 >
-                  {seg.value}
+                  {seg.label}
                 </span>
-                <ChevronRight className="size-[14px] shrink-0 text-muted-foreground" aria-hidden />
-              </button>
-            ))}
-          </div>
-
-          <div
-            className="mt-auto flex items-start gap-[8px] p-[12px]"
-            style={{
-              borderRadius: "var(--radius)",
-              background: "var(--info-bg, #DBEAFE)",
-              border: "1px solid var(--info-border, #BFDBFE)",
-            }}
-          >
-            <Info className="size-[14px] shrink-0 mt-[2px]" style={{ color: "var(--text-default)" }} aria-hidden />
-            <p
-              className="font-['Sarabun',sans-serif] text-foreground"
-              style={{ fontSize: "var(--text-sm)", lineHeight: "1.45" }}
-            >
-              <strong style={{ fontWeight: 700 }}>$1.51M (61%)</strong> of AI-assisted revenue already
-              flows through journeys that include an affiliate partner.
-            </p>
-          </div>
+                <span
+                  className="font-['Sarabun',sans-serif] text-muted-foreground"
+                  style={{ fontSize: 12 }}
+                >
+                  {seg.detail}
+                </span>
+              </span>
+              <span
+                className="font-['Sarabun',sans-serif] text-foreground"
+                style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}
+              >
+                {seg.value}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Affiliate economics */}
       <div className="w-full p-[20px] flex flex-col gap-[16px]" style={surfaceCardStyle}>
         <div className="flex flex-col gap-[6px]">
           <span className="text-foreground" style={widgetTitleStyle}>
@@ -702,41 +1485,49 @@ function OverviewBody({ onOpenJourneyMix }: { onOpenJourneyMix: () => void }) {
           </span>
           <p
             className="font-['Sarabun',sans-serif] text-muted-foreground"
-            style={{ fontSize: "var(--text-sm)", lineHeight: "1.5", maxWidth: "920px" }}
+            style={{ fontSize: "var(--text-sm)", lineHeight: 1.5, maxWidth: 920 }}
           >
             Existing affiliate participation and payouts within AI-assisted journeys. These do not
-            assign commission to the AI touchpoint or recommend additional partner compensation.
+            assign commission to the AI touchpoint.
           </p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[12px]">
-          {AFFILIATE_ECONOMICS.map((item) => (
+          {AIC_ECONOMICS.map((item, i) => (
             <div
               key={item.label}
               className="flex flex-col gap-[8px] p-[14px]"
               style={{
                 borderRadius: "var(--radius)",
                 border: "1px solid var(--border-default)",
-                background: "var(--background-dimmed, var(--muted))",
+                background: "var(--background-dimmed)",
               }}
             >
               <div className="flex items-center gap-[8px]">
-                <EconomicsIcon kind={item.icon} />
+                {i === 0 ? (
+                  <Globe2 className="size-[16px]" style={{ color: chartTokens.primary }} />
+                ) : i === 1 ? (
+                  <CheckCircle2 className="size-[16px]" style={{ color: chartTokens.secondary }} />
+                ) : i === 2 ? (
+                  <Tag className="size-[16px]" style={{ color: chartTokens.tertiary }} />
+                ) : (
+                  <DollarSign className="size-[16px]" style={{ color: chartTokens.primary }} />
+                )}
                 <span
                   className="font-['Sarabun',sans-serif] text-muted-foreground"
-                  style={{ fontSize: "12px", fontWeight: 600, lineHeight: "1.3" }}
+                  style={{ fontSize: 12, fontWeight: 600 }}
                 >
                   {item.label}
                 </span>
               </div>
               <span
                 className="font-['Sarabun',sans-serif] text-foreground"
-                style={{ fontSize: "24px", fontWeight: 700, letterSpacing: "-0.02em" }}
+                style={{ fontSize: 24, fontWeight: 700 }}
               >
                 {item.value}
               </span>
               <span
                 className="font-['Sarabun',sans-serif] text-muted-foreground"
-                style={{ fontSize: "12px", lineHeight: "1.3" }}
+                style={{ fontSize: 12 }}
               >
                 {item.caption}
               </span>
@@ -760,66 +1551,11 @@ function OverviewBody({ onOpenJourneyMix }: { onOpenJourneyMix: () => void }) {
       >
         <p
           className="font-['Sarabun',sans-serif] text-muted-foreground mb-[14px]"
-          style={{ fontSize: "var(--text-sm)", lineHeight: "1.4" }}
+          style={{ fontSize: "var(--text-sm)", lineHeight: 1.4 }}
         >
-          Normalized media sequences before conversion. Select a path to inspect a sample journey.
+          Normalized media sequences before conversion. Click a path to inspect a sample journey.
         </p>
-        <div className="flex flex-col">
-          {AI_ASSISTED_PATHS.map((row) => (
-            <button
-              key={row.revenue + row.share}
-              type="button"
-              className="flex items-center gap-[16px] py-[12px] w-full text-left hover:bg-[color:var(--background-hover)] transition-colors px-[4px] -mx-[4px] rounded-[var(--radius)]"
-              style={{ borderBottom: "1px solid var(--border-default)" }}
-            >
-              <div className="flex items-center gap-[6px] flex-wrap min-w-0 flex-[1.4]">
-                {row.steps.map((step, i) => (
-                  <span key={`${step.label}-${i}`} className="inline-flex items-center gap-[6px]">
-                    {i > 0 && (
-                      <span className="text-muted-foreground" aria-hidden>
-                        →
-                      </span>
-                    )}
-                    <PathPill step={step} />
-                  </span>
-                ))}
-              </div>
-              <div className="flex items-center gap-[12px] shrink-0 w-[220px]">
-                <div
-                  className="flex-1 h-[8px] overflow-hidden"
-                  style={{
-                    background: "var(--background-dimmed)",
-                    borderRadius: "var(--radius-button)",
-                  }}
-                >
-                  <div
-                    className="h-full"
-                    style={{
-                      width: `${(row.share / maxShare) * 100}%`,
-                      background: row.muted ? "var(--chart-4)" : chartTokens.primary,
-                      borderRadius: "var(--radius-button)",
-                    }}
-                  />
-                </div>
-                <span
-                  className="font-['Sarabun',sans-serif] text-foreground w-[36px] text-right"
-                  style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}
-                >
-                  {row.share}%
-                </span>
-                <span
-                  className="font-['Sarabun',sans-serif] text-foreground w-[52px] text-right"
-                  style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}
-                >
-                  {row.revenue}
-                </span>
-                <span className="text-muted-foreground" aria-hidden>
-                  ›
-                </span>
-              </div>
-            </button>
-          ))}
-        </div>
+        <PathsTable onSelect={onOpenPath} />
       </ChartCard>
 
       <div className="flex gap-[12px] w-full flex-col lg:flex-row">
@@ -828,7 +1564,6 @@ function OverviewBody({ onOpenJourneyMix }: { onOpenJourneyMix: () => void }) {
             <span
               className="inline-flex items-center justify-center size-[22px] rounded-full"
               style={{ background: "var(--success-bg)", color: "var(--success-default)" }}
-              aria-hidden
             >
               ✓
             </span>
@@ -838,27 +1573,12 @@ function OverviewBody({ onOpenJourneyMix }: { onOpenJourneyMix: () => void }) {
           </div>
           <p
             className="font-['Sarabun',sans-serif] text-muted-foreground"
-            style={{ fontSize: "var(--text-sm)", lineHeight: "1.5" }}
+            style={{ fontSize: "var(--text-sm)", lineHeight: 1.5 }}
           >
             Last evaluated Jan 31, 2026. All relevant conversions and page events are received. Every
-            metric is available, including AI-assisted share of tracked revenue.
+            KPI is available, including AI-assisted share of tracked revenue.
           </p>
-          <button
-            type="button"
-            className="mt-auto self-start inline-flex items-center gap-[8px] h-[36px] px-[14px] font-['Sarabun',sans-serif]"
-            style={{
-              borderRadius: "var(--radius-button)",
-              border: "1px solid var(--border-default)",
-              background: "var(--background-on-surface)",
-              fontSize: "var(--text-sm)",
-              fontWeight: 600,
-              color: "var(--text-default)",
-            }}
-          >
-            View data coverage
-          </button>
         </div>
-
         <div
           className="flex-1 p-[20px] flex flex-col gap-[10px]"
           style={{
@@ -867,29 +1587,24 @@ function OverviewBody({ onOpenJourneyMix }: { onOpenJourneyMix: () => void }) {
             borderColor: "var(--ai-border)",
           }}
         >
-          <div className="flex items-center gap-[8px]">
-            <span style={{ color: "var(--ai-accent)" }} aria-hidden>
-              ✦
-            </span>
-            <span
-              className="font-['Sarabun',sans-serif]"
-              style={{
-                fontSize: "var(--text-sm)",
-                fontWeight: 700,
-                letterSpacing: "0.04em",
-                color: "var(--ai-foreground)",
-              }}
-            >
-              SUGGESTED NEXT STEP
-            </span>
-          </div>
+          <span
+            className="font-['Sarabun',sans-serif]"
+            style={{
+              fontSize: "var(--text-sm)",
+              fontWeight: 700,
+              letterSpacing: "0.04em",
+              color: "var(--ai-foreground)",
+            }}
+          >
+            SUGGESTED NEXT STEP
+          </span>
           <p
             className="font-['Sarabun',sans-serif]"
-            style={{ fontSize: "var(--text-base)", lineHeight: "1.5", color: "var(--ai-foreground)" }}
+            style={{ fontSize: "var(--text-base)", lineHeight: 1.5, color: "var(--ai-foreground)" }}
           >
             Your AI-assisted revenue overlaps heavily with affiliate journeys (61%). Explore Journey
-            Mix to see where partners already appear alongside AI — the starting point for later
-            partner-influence measurement.
+            Mix to see where partners already appear alongside AI — then invite lookalikes of
+            enrichment leaders like Runner&apos;s World.
           </p>
           <button
             type="button"
@@ -910,71 +1625,630 @@ function OverviewBody({ onOpenJourneyMix }: { onOpenJourneyMix: () => void }) {
   );
 }
 
-function SubViewPlaceholder({ title, body }: { title: string; body: string }) {
+function JourneyMixBody({
+  tab,
+  onTab,
+  onOpenPath,
+  onOpenPartner,
+}: {
+  tab: JourneyTab;
+  onTab: (t: JourneyTab) => void;
+  onOpenPath: (path: CommercePath) => void;
+  onOpenPartner: (p: CommercePartner) => void;
+}) {
   return (
-    <div className="w-full p-[20px]" style={surfaceCardStyle}>
-      <p className="text-foreground mb-[8px]" style={widgetTitleStyle}>
-        {title}
-      </p>
-      <p
-        className="font-['Sarabun',sans-serif] text-muted-foreground"
-        style={{ fontSize: "var(--text-base)", lineHeight: "1.5" }}
+    <>
+      <div
+        className="inline-flex p-[3px] self-start"
+        style={{
+          borderRadius: "var(--radius-button)",
+          background: "var(--background-dimmed)",
+          border: "1px solid var(--border-default)",
+        }}
+        role="tablist"
+        aria-label="Journey Mix sections"
       >
-        {body}
-      </p>
-    </div>
+        {(
+          [
+            ["media", "Media & paths"],
+            ["partners", "Partners"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => onTab(id)}
+            className="h-[32px] px-[14px] font-['Sarabun',sans-serif]"
+            style={{
+              borderRadius: "calc(var(--radius-button) - 2px)",
+              background: tab === id ? "var(--background-on-surface)" : "transparent",
+              color: tab === id ? "var(--text-default)" : "var(--text-subdued)",
+              fontSize: 13,
+              fontWeight: 600,
+              boxShadow: tab === id ? "var(--elevation-sm, 0 1px 2px rgba(0,0,0,0.06))" : "none",
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "media" && (
+        <>
+          <div className="flex gap-[12px] w-full flex-col xl:flex-row">
+            <ChartCard title="Media composition in AI-assisted journeys">
+              <p
+                className="font-['Sarabun',sans-serif] text-muted-foreground mb-[12px]"
+                style={{ fontSize: 13, lineHeight: 1.4 }}
+              >
+                Share of touchpoints across AI-assisted conversions. Colors follow Styleguide V2
+                primary / secondary / tertiary.
+              </p>
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={AIC_MEDIA_MIX} layout="vertical" margin={{ left: 8, right: 16 }}>
+                  <CartesianGrid
+                    strokeDasharray={chartTokens.gridDash}
+                    stroke={chartTokens.gridStroke}
+                    horizontal={false}
+                  />
+                  <XAxis type="number" tick={chartTokens.axisTick} unit="%" />
+                  <YAxis
+                    type="category"
+                    dataKey="name"
+                    width={88}
+                    tick={chartTokens.axisTick}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    contentStyle={chartTokens.tooltipStyle}
+                    formatter={(v: number) => [`${v}%`, "Share"]}
+                  />
+                  <Bar dataKey="share" radius={[0, 4, 4, 0]} maxBarSize={22}>
+                    {AIC_MEDIA_MIX.map((m) => (
+                      <Cell key={m.name} fill={chartRoleColor(m.role)} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+              <div className="mt-[8px] flex flex-wrap gap-[12px]">
+                {(
+                  [
+                    ["Primary", chartTokens.primary],
+                    ["Secondary", chartTokens.secondary],
+                    ["Tertiary", chartTokens.tertiary],
+                  ] as const
+                ).map(([label, color]) => (
+                  <span
+                    key={label}
+                    className="inline-flex items-center gap-[6px] font-['Sarabun',sans-serif] text-muted-foreground"
+                    style={{ fontSize: 12 }}
+                  >
+                    <span className="size-[8px] rounded-[2px]" style={{ background: color }} />
+                    {label}
+                  </span>
+                ))}
+              </div>
+            </ChartCard>
+            <div className="flex-1 min-w-[280px] p-[20px] flex flex-col gap-[10px]" style={surfaceCardStyle}>
+              <span className="text-foreground" style={widgetTitleStyle}>
+                Anomaly flags
+              </span>
+              <div
+                className="p-[12px] flex flex-col gap-[6px]"
+                style={{
+                  borderRadius: "var(--radius)",
+                  border: "1px solid var(--caution-border, #FCD34D)",
+                  background: "var(--caution-bg)",
+                }}
+              >
+                <span
+                  className="font-['Sarabun',sans-serif]"
+                  style={{ fontSize: 13, fontWeight: 700, color: "var(--caution)" }}
+                >
+                  AI → Direct is the largest path (29%)
+                </span>
+                <p
+                  className="m-0 font-['Sarabun',sans-serif]"
+                  style={{ fontSize: 12, lineHeight: 1.45, color: "var(--caution)" }}
+                >
+                  No affiliate in the modal path — $720K may be unpaid partner influence. Open path
+                  detail, then compare Partners tab enrichment.
+                </p>
+              </div>
+              <div
+                className="p-[12px] flex flex-col gap-[6px]"
+                style={{
+                  borderRadius: "var(--radius)",
+                  border: "1px solid var(--info-border, #BFDBFE)",
+                  background: "var(--info-bg, #DBEAFE)",
+                }}
+              >
+                <span
+                  className="font-['Sarabun',sans-serif]"
+                  style={{ fontSize: 13, fontWeight: 700, color: "var(--text-interactive)" }}
+                >
+                  AI → Affiliate is #2 (24% · $610K)
+                </span>
+                <p
+                  className="m-0 font-['Sarabun',sans-serif] text-foreground"
+                  style={{ fontSize: 12, lineHeight: 1.45 }}
+                >
+                  Strong co-occurrence — good place to brief enrichment leaders without changing
+                  attribution.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <ChartCard title="Most common AI-assisted paths">
+            <p
+              className="font-['Sarabun',sans-serif] text-muted-foreground mb-[14px]"
+              style={{ fontSize: "var(--text-sm)", lineHeight: 1.4 }}
+            >
+              Click any row for a sample journey slideout (partners present vs credited + timeline).
+            </p>
+            <PathsTable onSelect={onOpenPath} />
+          </ChartCard>
+        </>
+      )}
+
+      {tab === "partners" && (
+        <>
+          <ChartCard title="Partners by AI path presence">
+            <p
+              className="font-['Sarabun',sans-serif] text-muted-foreground mb-[14px]"
+              style={{ fontSize: "var(--text-sm)", lineHeight: 1.4 }}
+            >
+              Present = appeared in an AI-assisted journey. Credited = current attribution rules.
+              Estimated range is modeled when evidence allows — not a payout.
+            </p>
+            <div className="w-full overflow-x-auto">
+              <table className="w-full min-w-[920px] border-collapse">
+                <thead>
+                  <tr style={{ borderBottom: "1px solid var(--border-default)" }}>
+                    {[
+                      "Partner",
+                      "Type",
+                      "Present",
+                      "Credited",
+                      "AI rev",
+                      "Est. influence",
+                      "Evidence",
+                      "Enrich",
+                      "",
+                    ].map((h) => (
+                      <th
+                        key={h || "a"}
+                        className="px-[8px] py-[10px] text-left font-['Sarabun',sans-serif] text-muted-foreground"
+                        style={{ fontSize: 12, fontWeight: 700 }}
+                      >
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {AIC_PARTNERS.map((p) => (
+                    <tr
+                      key={p.id}
+                      className="cursor-pointer hover:bg-[color:var(--background-hover)]"
+                      style={{ borderBottom: "1px solid var(--border-default)" }}
+                      onClick={() => onOpenPartner(p)}
+                    >
+                      <td className="px-[8px] py-[12px]">
+                        <span
+                          className="font-['Sarabun',sans-serif] text-foreground"
+                          style={{ fontSize: 14, fontWeight: 700 }}
+                        >
+                          {p.name}
+                        </span>
+                      </td>
+                      <td
+                        className="px-[8px] py-[12px] font-['Sarabun',sans-serif] text-muted-foreground"
+                        style={{ fontSize: 13 }}
+                      >
+                        {p.type}
+                      </td>
+                      <td
+                        className="px-[8px] py-[12px] font-['Sarabun',sans-serif] text-foreground"
+                        style={{ fontSize: 13, fontWeight: 600 }}
+                      >
+                        {p.present.toLocaleString()}
+                      </td>
+                      <td
+                        className="px-[8px] py-[12px] font-['Sarabun',sans-serif] text-foreground"
+                        style={{ fontSize: 13, fontWeight: 600 }}
+                      >
+                        {p.credited.toLocaleString()}
+                      </td>
+                      <td
+                        className="px-[8px] py-[12px] font-['Sarabun',sans-serif] text-foreground"
+                        style={{ fontSize: 13, fontWeight: 600 }}
+                      >
+                        ${p.revK}K
+                      </td>
+                      <td
+                        className="px-[8px] py-[12px] font-['Sarabun',sans-serif] text-foreground"
+                        style={{ fontSize: 13, fontWeight: 600 }}
+                      >
+                        {p.estRange}
+                      </td>
+                      <td className="px-[8px] py-[12px]">
+                        <EvidenceBadge level={p.evidence} />
+                      </td>
+                      <td
+                        className="px-[8px] py-[12px] font-['Sarabun',sans-serif]"
+                        style={{
+                          fontSize: 13,
+                          fontWeight: 700,
+                          color:
+                            p.enrich >= 2.5
+                              ? chartTokens.success
+                              : p.enrich <= 1.1
+                                ? "var(--caution)"
+                                : "var(--foreground)",
+                        }}
+                      >
+                        {p.enrich.toFixed(1)}×
+                      </td>
+                      <td className="px-[8px] py-[12px]">
+                        <ChevronRight className="size-[14px] text-muted-foreground" />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </ChartCard>
+        </>
+      )}
+    </>
+  );
+}
+
+function ProductsBody() {
+  return (
+    <>
+      <div className="flex gap-[12px] w-full flex-col xl:flex-row">
+        <ChartCard title="AI-assisted revenue by category">
+          <p
+            className="font-['Sarabun',sans-serif] text-muted-foreground mb-[12px]"
+            style={{ fontSize: 13, lineHeight: 1.4 }}
+          >
+            Where AI-assisted demand concentrates in the catalog. Primary / secondary / tertiary fills
+            from Styleguide V2 reporting.
+          </p>
+          <ResponsiveContainer width="100%" height={240}>
+            <BarChart data={AIC_CATEGORIES} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+              <CartesianGrid
+                strokeDasharray={chartTokens.gridDash}
+                stroke={chartTokens.gridStroke}
+                vertical={false}
+              />
+              <XAxis
+                dataKey="name"
+                tick={chartTokens.axisTick}
+                axisLine={chartTokens.axisLine}
+                tickLine={false}
+                interval={0}
+                angle={-18}
+                textAnchor="end"
+                height={60}
+              />
+              <YAxis
+                tick={chartTokens.axisTick}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={(v) => `${v}%`}
+              />
+              <Tooltip
+                contentStyle={chartTokens.tooltipStyle}
+                formatter={(v: number, _n, item) => {
+                  const row = item?.payload as (typeof AIC_CATEGORIES)[number] | undefined;
+                  return [`${v}% · ${row?.rev ?? ""}`, "Share"];
+                }}
+              />
+              <Bar dataKey="share" radius={[4, 4, 0, 0]} maxBarSize={40}>
+                {AIC_CATEGORIES.map((c) => (
+                  <Cell key={c.name} fill={chartRoleColor(c.role)} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </ChartCard>
+
+        <div className="flex-1 min-w-[260px] p-[20px] flex flex-col gap-[10px]" style={surfaceCardStyle}>
+          <span className="text-foreground" style={widgetTitleStyle}>
+            Category callouts
+          </span>
+          {AIC_CATEGORIES.slice(0, 3).map((c) => (
+            <div
+              key={c.name}
+              className="flex items-start gap-[10px] py-[8px]"
+              style={{ borderBottom: "1px solid var(--border-default)" }}
+            >
+              <span
+                className="mt-[4px] size-[8px] rounded-[2px] shrink-0"
+                style={{ background: chartRoleColor(c.role) }}
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-[8px]">
+                  <span
+                    className="font-['Sarabun',sans-serif] text-foreground"
+                    style={{ fontSize: 14, fontWeight: 700 }}
+                  >
+                    {c.name}
+                  </span>
+                  <span
+                    className="font-['Sarabun',sans-serif] text-foreground"
+                    style={{ fontSize: 13, fontWeight: 700 }}
+                  >
+                    {c.share}%
+                  </span>
+                </div>
+                <span
+                  className="font-['Sarabun',sans-serif] text-muted-foreground"
+                  style={{ fontSize: 12 }}
+                >
+                  {c.rev} AI-assisted
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <ChartCard title="Top products in AI-assisted journeys">
+        <p
+          className="font-['Sarabun',sans-serif] text-muted-foreground mb-[14px]"
+          style={{ fontSize: "var(--text-sm)", lineHeight: 1.4 }}
+        >
+          Ranked by AI-assisted revenue. Top partner is the enrichment leader most often present —
+          not necessarily the credited last click.
+        </p>
+        <div className="w-full overflow-x-auto">
+          <table className="w-full min-w-[800px] border-collapse">
+            <thead>
+              <tr style={{ borderBottom: "1px solid var(--border-default)" }}>
+                {["Product", "Category", "AI revenue", "AI conv.", "Share", "AOV", "Top partner"].map(
+                  (h) => (
+                    <th
+                      key={h}
+                      className="px-[8px] py-[10px] text-left font-['Sarabun',sans-serif] text-muted-foreground"
+                      style={{ fontSize: 12, fontWeight: 700 }}
+                    >
+                      {h}
+                    </th>
+                  ),
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {AIC_PRODUCTS.map((p) => (
+                <tr key={p.id} style={{ borderBottom: "1px solid var(--border-default)" }}>
+                  <td
+                    className="px-[8px] py-[12px] font-['Sarabun',sans-serif] text-foreground"
+                    style={{ fontSize: 14, fontWeight: 700 }}
+                  >
+                    {p.name}
+                  </td>
+                  <td
+                    className="px-[8px] py-[12px] font-['Sarabun',sans-serif] text-muted-foreground"
+                    style={{ fontSize: 13 }}
+                  >
+                    {p.category}
+                  </td>
+                  <td
+                    className="px-[8px] py-[12px] font-['Sarabun',sans-serif] text-foreground"
+                    style={{ fontSize: 13, fontWeight: 600 }}
+                  >
+                    {p.aiRev}
+                  </td>
+                  <td
+                    className="px-[8px] py-[12px] font-['Sarabun',sans-serif] text-foreground"
+                    style={{ fontSize: 13, fontWeight: 600 }}
+                  >
+                    {p.aiConv.toLocaleString()}
+                  </td>
+                  <td
+                    className="px-[8px] py-[12px] font-['Sarabun',sans-serif] text-foreground"
+                    style={{ fontSize: 13, fontWeight: 600 }}
+                  >
+                    {p.share}%
+                  </td>
+                  <td
+                    className="px-[8px] py-[12px] font-['Sarabun',sans-serif] text-foreground"
+                    style={{ fontSize: 13, fontWeight: 600 }}
+                  >
+                    {p.aov}
+                  </td>
+                  <td
+                    className="px-[8px] py-[12px] font-['Sarabun',sans-serif] text-[color:var(--text-interactive)]"
+                    style={{ fontSize: 13, fontWeight: 600 }}
+                  >
+                    {p.topPartner}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </ChartCard>
+    </>
   );
 }
 
 export function AiAssistedCommerceReportPage() {
-  const [view, setView] = useState<CommerceView>("overview");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+
+  const view: CommerceView = location.pathname.includes("/products-categories")
+    ? "products"
+    : location.pathname.includes("/journey-mix")
+      ? "journey-mix"
+      : "overview";
+
+  const journeyTab = (params.get("tab") as JourneyTab) || "media";
+  const partnerId = params.get("partner");
+
+  const [pathId, setPathId] = useState<string | null>(null);
+  const [partnerOpenId, setPartnerOpenId] = useState<string | null>(partnerId);
+  const [opportunityFlow, setOpportunityFlow] = useState<OpportunityFlowState>(null);
+
+  useEffect(() => {
+    setPartnerOpenId(partnerId);
+  }, [partnerId]);
+
+  const selectedPath = useMemo(
+    () => AIC_PATHS.find((p) => p.id === pathId) ?? null,
+    [pathId],
+  );
+  const selectedPartner = useMemo(
+    () => AIC_PARTNERS.find((p) => p.id === partnerOpenId) ?? null,
+    [partnerOpenId],
+  );
+
+  const openJourneyMix = () => {
+    navigate("/optimize/measurements/journey-mix");
+  };
+
+  const setJourneyTab = (tab: JourneyTab) => {
+    const nextParams = new URLSearchParams(params);
+    if (tab === "media") nextParams.delete("tab");
+    else nextParams.set("tab", tab);
+    if (tab !== "partners") nextParams.delete("partner");
+    setParams(nextParams, { replace: true });
+  };
+
+  const goPartnersTable = () => {
+    setOpportunityFlow(null);
+    if (view === "journey-mix") {
+      setJourneyTab("partners");
+    } else {
+      navigate("/optimize/measurements/journey-mix?tab=partners");
+    }
+  };
+
+  const openPartner = (p: CommercePartner) => {
+    setOpportunityFlow(null);
+    setPartnerOpenId(p.id);
+    if (view === "journey-mix") {
+      const nextParams = new URLSearchParams(params);
+      nextParams.set("tab", "partners");
+      nextParams.set("partner", p.id);
+      setParams(nextParams, { replace: true });
+    } else {
+      navigate(`/optimize/measurements/journey-mix?tab=partners&partner=${p.id}`);
+    }
+  };
+
+  const openPartnerById = (id: string) => {
+    const partner = AIC_PARTNERS.find((p) => p.id === id);
+    if (partner) openPartner(partner);
+  };
+
+  const closePartner = () => {
+    setPartnerOpenId(null);
+    const nextParams = new URLSearchParams(params);
+    nextParams.delete("partner");
+    setParams(nextParams, { replace: true });
+  };
+
+  const handleInsightAction = (action: TvrInsightAction, insight: TvrInsight) => {
+    const flow = action.flow;
+    if (flow === "open-journey-mix") {
+      navigate("/optimize/measurements/journey-mix");
+      return;
+    }
+    if (flow === "open-partner-enrichment") {
+      navigate("/optimize/measurements/journey-mix?tab=partners");
+      return;
+    }
+    if (flow === "open-partner-rw") {
+      openPartnerById("rw");
+      return;
+    }
+    if (
+      flow === "lookalike-content" ||
+      flow === "invite-review-publishers" ||
+      flow === "recruit-content-partners" ||
+      flow === "find-running-reviewers" ||
+      flow === "geo-brief" ||
+      flow === "send-geo-brief" ||
+      flow === "brief-running-skus" ||
+      flow === "keep-coupon-terms" ||
+      flow === "compare-content-partners"
+    ) {
+      setPartnerOpenId(null);
+      setOpportunityFlow({ flow, insight });
+      return;
+    }
+    if (action.href) {
+      navigate(action.href);
+      return;
+    }
+  };
+
+  const title =
+    view === "overview"
+      ? "AI-Assisted Commerce"
+      : view === "journey-mix"
+        ? "Journey Mix"
+        : "Products & Categories";
+
+  const subtitle =
+    view === "overview"
+      ? "AI-assisted journeys, partner overlap, and path mix"
+      : view === "journey-mix"
+        ? journeyTab === "partners"
+          ? "Partners — presence, credit, enrichment, and modeled ranges"
+          : "Media & paths — composition and common AI-assisted sequences"
+        : "Where AI-assisted demand concentrates in catalog";
+
+  const bottomInsights =
+    view === "overview"
+      ? aiAssistedCommerceInsights()
+      : view === "journey-mix"
+        ? journeyTab === "partners"
+          ? journeyMixPartnerInsights()
+          : aiAssistedCommerceInsights().slice(0, 1)
+        : productsCategoriesInsights();
 
   return (
-    <MeasurementShell
-      title="AI-Assisted Commerce"
-      subtitle="Overview — AI-assisted journeys, partner overlap, and path mix"
-    >
-      <div className="flex gap-[8px] w-full flex-wrap items-center">
-        <ReportFilterButton
-          type="button"
-          active={view === "overview"}
-          onClick={() => setView("overview")}
-        >
-          Overview
-        </ReportFilterButton>
-        <ReportFilterButton
-          type="button"
-          active={view === "journey-mix"}
-          onClick={() => setView("journey-mix")}
-        >
-          Journey Mix
-        </ReportFilterButton>
-        <ReportFilterButton
-          type="button"
-          active={view === "products"}
-          onClick={() => setView("products")}
-        >
-          Products & Categories
-        </ReportFilterButton>
-      </div>
-
+    <MeasurementShell title={title} subtitle={subtitle}>
       {view === "overview" && (
-        <OverviewBody onOpenJourneyMix={() => setView("journey-mix")} />
+        <OverviewBody onOpenJourneyMix={openJourneyMix} onOpenPath={(p) => setPathId(p.id)} />
       )}
 
       {view === "journey-mix" && (
-        <SubViewPlaceholder
-          title="Journey Mix"
-          body="This sub-view is part of the Claude AIAssistedCommerce mock (internal nav: Overview → Journey Mix → Products & Categories). Overview metrics and path rows above were ported from the mock; Journey Mix chart detail was not fully captured from the share session — switch back to Overview for the verified dataset."
+        <JourneyMixBody
+          tab={journeyTab === "partners" ? "partners" : "media"}
+          onTab={setJourneyTab}
+          onOpenPath={(p) => setPathId(p.id)}
+          onOpenPartner={openPartner}
         />
       )}
 
-      {view === "products" && (
-        <SubViewPlaceholder
-          title="Products & Categories"
-          body="This sub-view is part of the Claude AIAssistedCommerce mock. Product/category breakdown was not fully captured from the share session. Overview remains the verified port of the mock’s landing view."
-        />
-      )}
+      {view === "products" && <ProductsBody />}
+
+      <TvrInsightInjection
+        insights={bottomInsights}
+        surfaceLabel="More opportunities"
+        onAction={handleInsightAction}
+      />
+
+      <PathSlideout path={selectedPath} onClose={() => setPathId(null)} />
+      <PartnerEvidenceSlideout partner={selectedPartner} onClose={closePartner} />
+      <OpportunityFlowSlideout
+        state={opportunityFlow}
+        onClose={() => setOpportunityFlow(null)}
+        onOpenPartner={openPartnerById}
+        onGoPartners={goPartnersTable}
+      />
     </MeasurementShell>
   );
 }
