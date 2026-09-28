@@ -1119,7 +1119,7 @@ function PathsTable({
                 className="h-full"
                 style={{
                   width: `${(row.share / maxShare) * 100}%`,
-                  background: row.muted ? "var(--chart-4)" : chartTokens.primary,
+                  background: row.muted ? chartTokens.tertiary : chartTokens.primary,
                   borderRadius: "var(--radius-button)",
                 }}
               />
@@ -1386,7 +1386,7 @@ function OverviewBody({
                 type="monotone"
                 dataKey="prior"
                 name="prior"
-                stroke="var(--chart-4)"
+                stroke={chartTokens.secondary}
                 strokeWidth={2}
                 strokeDasharray="5 5"
                 dot={false}
@@ -1419,7 +1419,7 @@ function OverviewBody({
             >
               <span
                 className="w-[16px] h-0 border-t-[2px] border-dashed"
-                style={{ borderColor: "var(--chart-4)" }}
+                style={{ borderColor: chartTokens.secondary }}
               />
               Prior · secondary reference
             </span>

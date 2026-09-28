@@ -28,12 +28,19 @@ export const chartTokens = {
   gridStroke: "var(--border)",
   gridDash: "3 3",
   legendStyle: { fontFamily: "'Sarabun', sans-serif", fontSize: "11px", color: "var(--muted-foreground)" },
-  /** Styleguide V2 reporting chart roles: primary / secondary / tertiary */
-  series: ["var(--chart-1)", "var(--chart-3)", "var(--accent)", "var(--chart-4)", "var(--chart-2)"],
-  primary: "var(--chart-1)",
-  secondary: "var(--chart-3)",
-  tertiary: "var(--accent)",
-  accent: "var(--accent)",
+  /** Styleguide V2 reporting chart roles: primary / secondary / tertiary
+   *  Figma DataViz—Reporting—1 · 6713:36653 (#0077DB / #D73184 / #ECB41A) */
+  series: [
+    "var(--reporting-primary)",
+    "var(--reporting-secondary)",
+    "var(--reporting-tertiary)",
+    "var(--chart-4)",
+    "var(--chart-2)",
+  ],
+  primary: "var(--reporting-primary)",
+  secondary: "var(--reporting-secondary)",
+  tertiary: "var(--reporting-tertiary)",
+  accent: "var(--reporting-primary)",
   success: "var(--success-default)",
   successBg: "var(--success-bg)",
   successBorder: "var(--success-border)",

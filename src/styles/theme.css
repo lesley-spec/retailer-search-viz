@@ -229,6 +229,10 @@
   --chart-3: #757575;
   --chart-4: #A7A7A7;
   --chart-5: #F0F0F0;
+  /* Styleguide V2 / VNEXT reporting chart roles (DataViz Reporting · 6713:36653) */
+  --reporting-primary: #0077DB;
+  --reporting-secondary: #D73184;
+  --reporting-tertiary: #ECB41A;
   
   /* ========================================
      SIDEBAR
@@ -437,6 +441,10 @@
   --chart-3: #A7A7A7;
   --chart-4: #949494;
   --chart-5: #F0F0F0;
+  /* Styleguide V2 / VNEXT reporting chart roles (DataViz Reporting · 6713:36653) */
+  --reporting-primary: #0077DB;
+  --reporting-secondary: #D73184;
+  --reporting-tertiary: #ECB41A;
   
   /* ========================================
      SIDEBAR
