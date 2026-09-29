@@ -93,24 +93,26 @@ const engageNavStructure: PrimaryItem[] = [
         navKey: "reports-performance",
         label: "Program Performance",
         path: "/reports/performance",
-      },
-      {
-        navKey: "reports-by-partner",
-        label: "By Partner",
-        path: "/reports/performance/by-partner",
-        indent: true,
-      },
-      {
-        navKey: "reports-by-day",
-        label: "By Day",
-        path: "/reports/performance/by-day",
-        indent: true,
-      },
-      {
-        navKey: "reports-by-ad",
-        label: "By Ad",
-        path: "/reports/performance/by-ad",
-        indent: true,
+        children: [
+          {
+            navKey: "reports-by-partner",
+            label: "By Partner",
+            path: "/reports/performance/by-partner",
+            indent: true,
+          },
+          {
+            navKey: "reports-by-day",
+            label: "By Day",
+            path: "/reports/performance/by-day",
+            indent: true,
+          },
+          {
+            navKey: "reports-by-ad",
+            label: "By Ad",
+            path: "/reports/performance/by-ad",
+            indent: true,
+          },
+        ],
       },
       { navKey: "reports-trends", label: "Trends", path: "/reports/trends" },
       { navKey: "reports-custom", label: "Custom", path: "/reports/custom" },
@@ -292,19 +294,25 @@ export function LeftNav() {
     ? buildOptimizeNavStructure()
     : buildEngageNavStructure(pinned);
 
+  /* Engage Dashboard starts fully collapsed; Optimize uses catalog defaults */
   const [expandedSections, setExpandedSections] = useState<Set<string>>(() =>
-    initialExpandedSections(isOptimize ? buildOptimizeNavStructure() : engageNavStructure),
+    isOptimize
+      ? initialExpandedSections(buildOptimizeNavStructure())
+      : new Set(),
   );
 
   const [expandedSecondary, setExpandedSecondary] = useState<Set<string>>(
-    () => new Set([AI_GENERATED_KEY]),
+    () => new Set(),
   );
 
-  /* When switching Engage ↔ Optimize, expand the product defaults */
+  /* When switching Engage ↔ Optimize, reset to product defaults (Engage = all closed) */
   useEffect(() => {
     setExpandedSections(
-      initialExpandedSections(isOptimize ? buildOptimizeNavStructure() : engageNavStructure),
+      isOptimize
+        ? initialExpandedSections(buildOptimizeNavStructure())
+        : new Set(),
     );
+    setExpandedSecondary(new Set());
   }, [isOptimize]);
 
   useEffect(() => {
@@ -317,8 +325,14 @@ export function LeftNav() {
     };
   }, []);
 
-  /* Depend on pathname / mode / pinned — not navStructure (new array every render). */
+  /* Expand only the section that owns the active route; collapse all on Dashboard */
   useEffect(() => {
+    if (!isOptimize && location.pathname === "/") {
+      setExpandedSections(new Set());
+      setExpandedSecondary(new Set());
+      return;
+    }
+
     const structure = isOptimize
       ? buildOptimizeNavStructure()
       : buildEngageNavStructure(pinned);
@@ -343,29 +357,32 @@ export function LeftNav() {
       next.add(activeSection.label);
       return next;
     });
+
+    /* Open nested groups that contain the active leaf (Program Performance, AI Generated) */
+    const nestedParents = (activeSection.secondary ?? []).filter(
+      (sub) =>
+        sub.children?.some((child) => child.path === location.pathname) ||
+        (sub.children?.length && sub.path === location.pathname),
+    );
+    if (nestedParents.length === 0) return;
+    setExpandedSecondary((prev) => {
+      let changed = false;
+      const next = new Set(prev);
+      for (const parent of nestedParents) {
+        if (!next.has(parent.navKey)) {
+          next.add(parent.navKey);
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
   }, [location.pathname, pinned, isOptimize]);
 
   useEffect(() => {
     setActiveSecondary("");
   }, [location.pathname]);
 
-  useEffect(() => {
-    if (isOptimize || pinned.length === 0) return;
-    setExpandedSections((prev) => {
-      if (prev.has("Reports")) return prev;
-      const next = new Set(prev);
-      next.add("Reports");
-      return next;
-    });
-    setExpandedSecondary((prev) => {
-      if (prev.has(AI_GENERATED_KEY)) return prev;
-      const next = new Set(prev);
-      next.add(AI_GENERATED_KEY);
-      return next;
-    });
-  }, [pinned.length, isOptimize]);
-
-  /* Keep AI Generated open when a child route is active */
+  /* Keep AI Generated open when a pinned child route is active */
   useEffect(() => {
     if (isOptimize) return;
     const onPinnedRoute = pinned.some((p) => p.path === location.pathname);
