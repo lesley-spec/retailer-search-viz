@@ -517,7 +517,7 @@ export function CampaignWrapReportPage() {
               {report.id !== "4892" && (
                 <TvrInsightInjection
                   insights={wrapCampaignInsights(report.name)}
-                  surfaceLabel="TVR insight injection · Campaign Wrap"
+                  surfaceLabel="Insights & Recommendations"
                 />
               )}
 

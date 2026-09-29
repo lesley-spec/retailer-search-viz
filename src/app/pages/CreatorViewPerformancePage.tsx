@@ -76,7 +76,7 @@ export function CreatorViewPerformancePage() {
         <TvrInsightInjection
           insights={insights}
           creatorId={creator.id}
-          surfaceLabel="TVR insight injection · View Performance"
+          surfaceLabel="Insights & Recommendations"
         />
 
         <div className="grid w-full grid-cols-2 gap-[12px] lg:grid-cols-4">

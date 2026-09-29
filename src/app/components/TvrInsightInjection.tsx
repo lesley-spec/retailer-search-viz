@@ -1,7 +1,6 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useNavigate } from "react-router";
-import { surfaceCardStyle, widgetTitleStyle } from "./ReportPageShell";
 import { Button } from "./ui/button";
 
 export type TvrInsightAction =
@@ -21,12 +20,6 @@ export type TvrInsight = {
   secondary?: TvrInsightAction;
 };
 
-const ACTION_HINT: Record<TvrInsightAction["kind"], string> = {
-  discover: "Discover",
-  improve: "Deepen relationship",
-  contract: "Contracting",
-};
-
 function actionPath(action: TvrInsightAction, creatorId?: string): string {
   if (action.href) return action.href;
   if (action.kind === "discover") return "/reports/partner-intelligence";
@@ -35,24 +28,14 @@ function actionPath(action: TvrInsightAction, creatorId?: string): string {
   return "/partners/my-creators";
 }
 
-const badgeStyle: CSSProperties = {
-  fontFamily: "Sarabun, sans-serif",
-  fontSize: 11,
-  fontWeight: 600,
-  letterSpacing: "0.4px",
-  color: "var(--accent, #0077DB)",
-  textTransform: "uppercase",
-};
-
 /**
- * Styleguide-aligned insight block (More opportunities).
- * Renders only when insights are provided (benchmark-overlay pattern: omit when thresholds unmet).
- * Collapsible so the report body stays primary; defaults expanded.
+ * Insights & Recommendations — DataViz Reporting Figma 10166:57077.
+ * Collapsible panel with left-accent insight cards.
  */
 export function TvrInsightInjection({
   insights,
   creatorId,
-  surfaceLabel = "More opportunities",
+  surfaceLabel = "Insights & Recommendations",
   defaultOpen = true,
   onAction,
 }: {
@@ -77,109 +60,102 @@ export function TvrInsightInjection({
   };
 
   return (
-    <div className="flex w-full flex-col gap-[12px]">
+    <div
+      className="flex w-full flex-col gap-[16px] overflow-hidden p-[16px]"
+      style={{
+        borderRadius: 8,
+        border: "1.5px solid var(--border-default)",
+        background: "var(--background-on-surface, var(--card))",
+      }}
+    >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full flex-wrap items-center justify-between gap-[8px] text-left"
+        className="flex w-full items-center gap-[8px] text-left"
         aria-expanded={open}
       >
-        <div className="flex items-center gap-[8px]">
-          {open ? (
-            <ChevronDown className="size-[16px] text-muted-foreground shrink-0" aria-hidden />
-          ) : (
-            <ChevronRight className="size-[16px] text-muted-foreground shrink-0" aria-hidden />
-          )}
-          <div style={badgeStyle}>{surfaceLabel}</div>
-          {!open && (
-            <span
-              className="font-['Sarabun',sans-serif] text-muted-foreground"
-              style={{ fontSize: 12 }}
-            >
-              {insights.length} insight{insights.length === 1 ? "" : "s"}
-            </span>
-          )}
-        </div>
-        <div
-          className="font-['Sarabun',sans-serif] text-muted-foreground"
-          style={{ fontSize: 12 }}
+        <span
+          className="min-w-0 flex-1 font-['Sarabun',sans-serif] text-foreground"
+          style={{ fontSize: 16, fontWeight: 600, lineHeight: "20px" }}
         >
-          Conditional layer · shown only when thresholds fire
-        </div>
+          {surfaceLabel}
+        </span>
+        {open ? (
+          <ChevronUp className="size-[12px] shrink-0 text-muted-foreground" aria-hidden />
+        ) : (
+          <ChevronDown className="size-[12px] shrink-0 text-muted-foreground" aria-hidden />
+        )}
       </button>
-      {open &&
-        insights.map((insight) => (
-        <div
-          key={insight.steerId + insight.headline}
-          className="overflow-hidden"
-          style={{
-            ...surfaceCardStyle,
-            borderColor: "var(--accent, #0077DB)",
-          }}
-        >
-          <div
-            className="flex flex-wrap items-center gap-[8px] px-[16px] py-[10px]"
-            style={{
-              borderBottom: "1px solid var(--border-default)",
-              background: "color-mix(in srgb, var(--accent, #0077DB) 6%, var(--background-on-surface))",
-            }}
-          >
-            <span className="text-foreground" style={widgetTitleStyle}>
-              {insight.headline}
-            </span>
-            <span
-              className="rounded-button px-[8px] py-[2px] font-['Sarabun',sans-serif]"
+
+      {open && (
+        <div className="flex w-full flex-col gap-[10px]">
+          {insights.map((insight) => (
+            <div
+              key={insight.steerId + insight.headline}
+              className="flex w-full items-start gap-[12px] overflow-hidden p-[14px]"
               style={{
-                fontSize: 11,
-                fontWeight: 600,
-                background: "var(--muted)",
-                color: "var(--muted-foreground)",
+                borderRadius: 8,
+                border: "1px solid var(--border-default)",
+                background: "var(--background-dimmed, var(--muted))",
               }}
             >
-              Steer · {insight.steerId}
-            </span>
-          </div>
-          <div className="flex flex-col gap-[12px] px-[16px] py-[14px]">
-            <p
-              className="m-0 font-['Sarabun',sans-serif] text-foreground"
-              style={{ fontSize: 14, lineHeight: 1.5 }}
-            >
-              {insight.body}
-            </p>
-            <p
-              className="m-0 font-['Sarabun',sans-serif] text-muted-foreground"
-              style={{ fontSize: 12, lineHeight: 1.45 }}
-            >
-              <span style={{ fontWeight: 600 }}>Condition:</span> {insight.condition}
-              {" · "}
-              <span style={{ fontWeight: 600 }}>Evidence:</span> {insight.evidence}
-            </p>
-            <div className="flex flex-wrap gap-[8px]">
-              <Button
-                className="h-[36px] rounded-button px-[14px]"
-                onClick={() => handleAction(insight.primary, insight)}
-              >
-                {insight.primary.label}
-                <span className="opacity-70" style={{ fontSize: 11, fontWeight: 500 }}>
-                  · {ACTION_HINT[insight.primary.kind]}
-                </span>
-              </Button>
-              {insight.secondary && (
-                <Button
-                  variant="secondary"
-                  className="h-[36px] rounded-button px-[14px]"
-                  onClick={() => handleAction(insight.secondary!, insight)}
+              <div
+                className="w-[4px] self-stretch shrink-0 rounded-[2px]"
+                style={{ background: "var(--reporting-primary, #1d66de)" }}
+                aria-hidden
+              />
+              <div className="flex min-w-0 flex-1 flex-col gap-[20px]">
+                <p
+                  className="m-0 font-['Sarabun',sans-serif] text-foreground"
+                  style={{ fontSize: 16, fontWeight: 600, lineHeight: "20px" }}
                 >
-                  {insight.secondary.label}
-                  <span className="opacity-70" style={{ fontSize: 11, fontWeight: 500 }}>
-                    · {ACTION_HINT[insight.secondary.kind]}
-                  </span>
-                </Button>
-              )}
+                  {insight.headline}
+                </p>
+                <div className="flex flex-col gap-[8px]">
+                  <p
+                    className="m-0 font-['Sarabun',sans-serif] text-foreground"
+                    style={{ fontSize: 14, fontWeight: 400, lineHeight: "18px" }}
+                  >
+                    {insight.body}
+                  </p>
+                  <div
+                    className="font-['Sarabun',sans-serif] text-foreground"
+                    style={{ fontSize: 12, lineHeight: "15px" }}
+                  >
+                    <p className="m-0 mb-[0]">
+                      <span style={{ fontWeight: 700 }}>Condition:</span>{" "}
+                      <span style={{ fontWeight: 400 }}>{insight.condition}</span>
+                    </p>
+                    <p className="m-0">
+                      <span style={{ fontWeight: 700 }}>Evidence:</span>{" "}
+                      <span style={{ fontWeight: 400 }}>{insight.evidence}</span>
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-[8px]">
+                  <Button
+                    className="h-[32px] rounded-button px-[16px]"
+                    style={{ fontSize: 14, fontWeight: 600 }}
+                    onClick={() => handleAction(insight.primary, insight)}
+                  >
+                    {insight.primary.label}
+                  </Button>
+                  {insight.secondary && (
+                    <Button
+                      variant="secondary"
+                      className="h-[32px] rounded-button px-[16px]"
+                      style={{ fontSize: 14, fontWeight: 600 }}
+                      onClick={() => handleAction(insight.secondary!, insight)}
+                    >
+                      {insight.secondary.label}
+                    </Button>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
+          ))}
         </div>
-      ))}
+      )}
     </div>
   );
 }
@@ -245,39 +221,40 @@ export function wrapCampaignInsights(campaignName: string): TvrInsight[] {
 export function aiAssistedCommerceInsights(): TvrInsight[] {
   return [
     {
-      steerId: "aic-share-growth",
-      condition: "AI-assisted share of tracked revenue ≥ 7% AND WoW share delta ≥ +0.8 pts",
-      headline: "AI is already in 7.2% of tracked revenue — and growing",
-      body: "$2.48M AI-assisted revenue (+18.4% vs prior). This is observed path participation — not proof AI caused the sale. Pair with Journey Mix to see which partners co-occur before you change payouts.",
-      evidence: "Share 7.2% (+1.1 pts) · prior period 6.1% · trend rising across last 8 intervals",
-      primary: {
-        kind: "improve",
-        label: "Open Journey Mix",
-        flow: "open-journey-mix",
-        href: "/optimize/measurements/journey-mix",
-      },
-      secondary: {
-        kind: "discover",
-        label: "Find lookalike content partners",
-        flow: "lookalike-content",
-      },
-    },
-    {
       steerId: "aic-affiliate-overlap",
       condition: "AI+Affiliate share of AI-assisted revenue ≥ 55%",
       headline: "61% of AI-assisted revenue already includes an affiliate",
       body: "$1.51M flows through journeys with both AI and an affiliate touchpoint vs $970K AI-only. Partners are already present — gaps may be uncredited influence, not missing partners.",
-      evidence: "AI+Affiliate $1.51M (61%) · AI without affiliate $970K · commission paid $124K on 4,120 attributed conversions",
+      evidence:
+        "AI+Affiliate $1.51M (61%) · AI without affiliate $970K · commission paid $124K on 4,120 attributed conversions",
       primary: {
         kind: "improve",
-        label: "Review partner enrichment",
+        label: "Review Partner Enrichment",
         flow: "open-partner-enrichment",
         href: "/optimize/measurements/journey-mix?tab=partners",
       },
       secondary: {
         kind: "contract",
-        label: "Draft GEO brief for top partners",
+        label: "Create Campaign for GEO Partners",
         flow: "geo-brief",
+      },
+    },
+    {
+      steerId: "aic-share-growth",
+      condition: "AI-assisted share of tracked revenue ≥ 7% AND WoW share delta ≥ +0.8 pts",
+      headline: "AI is already in 7.2% of tracked revenue and growing",
+      body: "$2.48M AI-assisted revenue (+18.4% vs prior). This is observed path participation — not proof AI caused the sale. Pair with Journey Mix to see which partners co-occur before you change payouts.",
+      evidence: "Share 7.2% (+1.1 pts) · prior period 6.1% · trend rising across last 8 intervals",
+      primary: {
+        kind: "improve",
+        label: "View Journey Mix",
+        flow: "open-journey-mix",
+        href: "/optimize/measurements/journey-mix",
+      },
+      secondary: {
+        kind: "discover",
+        label: "Find Similar Content Partners",
+        flow: "lookalike-content",
       },
     },
     {
@@ -285,15 +262,16 @@ export function aiAssistedCommerceInsights(): TvrInsight[] {
       condition: "Partner enrichment ≥ 3.0× AND evidence level High AND modeled range available",
       headline: "Runner's World shows strong enrichment (3.5×) — act without reattributing yet",
       body: "Runner's World appears far more often in AI-assisted paths than expected. Estimated 420–560 conversions · $106K–$141K. Deepen the content partnership or test a GEO brief — do not change last-click credit from this signal alone.",
-      evidence: "Present 1,240 · credited 610 (49%) · enrichment 3.5× · High evidence · Ultraboost 5 top product",
+      evidence:
+        "Present 1,240 · credited 610 (49%) · enrichment 3.5× · High evidence · Ultraboost 5 top product",
       primary: {
         kind: "discover",
-        label: "Invite similar review publishers",
+        label: "Invite Similar Review Partners",
         flow: "invite-review-publishers",
       },
       secondary: {
         kind: "improve",
-        label: "Open Runner's World detail",
+        label: "View Runner's World Performance",
         flow: "open-partner-rw",
         href: "/optimize/measurements/journey-mix?tab=partners&partner=rw",
       },

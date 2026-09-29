@@ -149,7 +149,7 @@ export function CampaignPerformanceReportPage() {
       <div className="flex w-full flex-col gap-[16px]">
         <TvrInsightInjection
           insights={wrapCampaignInsights(report.name)}
-          surfaceLabel="TVR insight injection · Creator Campaign Report"
+          surfaceLabel="Insights & Recommendations"
         />
 
         <div

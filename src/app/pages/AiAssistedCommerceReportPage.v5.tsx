@@ -16,13 +16,22 @@ import {
 import {
   BarChart3,
   CheckCircle2,
+  ChevronLeft,
   ChevronRight,
   DollarSign,
+  ExternalLink,
   Globe2,
+  Heart,
   Info,
+  Link2,
   Tag,
   X,
 } from "lucide-react";
+import adidasLogo from "../../assets/products/adidas-logo.png";
+import productImgMain from "../../assets/products/ultraboost-main.png";
+import productImg2 from "../../assets/products/ultraboost-thumb2.png";
+import productImg3 from "../../assets/products/ultraboost-thumb3.png";
+import productImg4 from "../../assets/products/ultraboost-thumb4.png";
 import {
   ChartCard,
   surfaceCardStyle,
@@ -51,6 +60,7 @@ import {
   AIC_TREND,
   type CommercePartner,
   type CommercePath,
+  type CommerceProduct,
   type PathStep,
   type PathStepTone,
 } from "../data/aiAssistedCommerce";
@@ -1058,6 +1068,477 @@ function OpportunityFlowSlideout({
   );
 }
 
+function ProductSlideout({
+  product,
+  products,
+  onClose,
+  onOpenPartner,
+  onSelectProduct,
+}: {
+  product: CommerceProduct | null;
+  products: CommerceProduct[];
+  onClose: () => void;
+  onOpenPartner: (name: string) => void;
+  onSelectProduct: (p: CommerceProduct) => void;
+}) {
+  const [tab, setTab] = useState<"details" | "ad-code" | "link">("details");
+  const [thumb, setThumb] = useState(0);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    setTab("details");
+    setThumb(0);
+    setSaved(false);
+  }, [product?.id]);
+
+  useEffect(() => {
+    if (!product) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [product, onClose]);
+
+  if (!product) return null;
+
+  const idx = products.findIndex((p) => p.id === product.id);
+  const prev = idx > 0 ? products[idx - 1] : null;
+  const next = idx >= 0 && idx < products.length - 1 ? products[idx + 1] : null;
+  const thumbs = [productImgMain, productImg2, productImg3, productImg4];
+  const price = product.aov.replace(/^\$/, "");
+  const marketplaceMetrics = [
+    { label: "Est Payout", value: `$${(Number(product.aov.replace(/[^0-9.]/g, "")) * 0.015 || 2.5).toFixed(2)}` },
+    { label: "Payout", value: "1.50%" },
+    { label: "EPC", value: "$0.06" },
+    { label: "Conversion Rate", value: "0.50%" },
+  ];
+  const aiMetrics = [
+    { label: "AI revenue", value: product.aiRev },
+    { label: "AI conv.", value: product.aiConv.toLocaleString() },
+    { label: "Share", value: `${product.share}%` },
+    { label: "AOV", value: product.aov },
+  ];
+  const detailRows: {
+    label: string;
+    value: ReactNode;
+  }[] = [
+    {
+      label: "Availability",
+      value: (
+        <span className="inline-flex items-center gap-[6px]">
+          <span className="size-[8px] rounded-full" style={{ background: "var(--success-default)" }} />
+          In Stock
+        </span>
+      ),
+    },
+    { label: "Last Updated", value: "Jan 31, 2026" },
+    {
+      label: "Category",
+      value: (
+        <span className="text-[color:var(--text-interactive)]">{product.category}</span>
+      ),
+    },
+    {
+      label: "Program",
+      value: (
+        <span className="text-[color:var(--text-interactive)]">Adidas Performance</span>
+      ),
+    },
+    {
+      label: "Catalog",
+      value: (
+        <span className="text-[color:var(--text-interactive)]">AI-Assisted Commerce</span>
+      ),
+    },
+    {
+      label: "Top partner",
+      value: (
+        <button
+          type="button"
+          onClick={() => onOpenPartner(product.topPartner)}
+          className="text-[color:var(--text-interactive)] hover:underline text-left"
+        >
+          {product.topPartner}
+        </button>
+      ),
+    },
+    { label: "Manufacturer", value: <span className="text-[color:var(--text-interactive)]">adidas</span> },
+    { label: "SKU", value: `AD-${product.id.toUpperCase()}-2026` },
+    {
+      label: "Landing Page",
+      value: (
+        <a
+          href={`https://www.adidas.com/us/${product.id}`}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-[4px] text-[color:var(--text-interactive)] hover:underline"
+        >
+          adidas.com/…/{product.id}
+          <ExternalLink className="size-[12px]" aria-hidden />
+        </a>
+      ),
+    },
+    {
+      label: "Labels",
+      value: (
+        <div className="flex flex-wrap gap-[4px]">
+          {[product.category, "Sneaker", "AI-assisted"].map((label) => (
+            <span
+              key={label}
+              className="inline-flex h-[24px] items-center px-[12px] font-['Sarabun',sans-serif]"
+              style={{
+                borderRadius: "var(--radius-button)",
+                background: "var(--background-dimmed)",
+                fontSize: 12,
+                color: "var(--text-default)",
+              }}
+            >
+              {label}
+            </span>
+          ))}
+        </div>
+      ),
+    },
+    { label: "EAN Number", value: `40593-${product.id.toUpperCase()}-01` },
+  ];
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Close product slideout"
+        className="fixed inset-0 z-[200]"
+        style={{ background: "color-mix(in srgb, var(--background-default) 45%, transparent)" }}
+        onClick={onClose}
+      />
+      <aside
+        className="fixed top-0 right-0 bottom-0 z-[201] flex w-full max-w-[min(1120px,96vw)] flex-col overflow-hidden bg-card"
+        style={{
+          borderLeft: "1px solid var(--border-default)",
+          boxShadow: "var(--elevation-lg, -8px 0 32px rgba(0,0,0,0.18))",
+          animation: "aicSlideIn 180ms ease-out",
+          borderTopLeftRadius: 8,
+          borderBottomLeftRadius: 8,
+        }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={product.name}
+      >
+        <style>{`@keyframes aicSlideIn { from { transform: translateX(24px); opacity: 0.7; } to { transform: translateX(0); opacity: 1; } }`}</style>
+
+        {/* Top bar — Figma Marketplace product slideout */}
+        <div className="flex items-center justify-between px-[20px] py-[12px] shrink-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex size-[36px] items-center justify-center rounded-[var(--radius-button)] text-muted-foreground hover:bg-[color:var(--background-hover)]"
+            aria-label="Close"
+          >
+            <X className="size-[18px]" />
+          </button>
+          <div className="flex items-center gap-[4px]">
+            <button
+              type="button"
+              disabled={!prev}
+              onClick={() => prev && onSelectProduct(prev)}
+              className="inline-flex size-[36px] items-center justify-center rounded-[var(--radius-button)] text-muted-foreground hover:bg-[color:var(--background-hover)] disabled:opacity-30"
+              aria-label="Previous product"
+            >
+              <ChevronLeft className="size-[18px]" />
+            </button>
+            <button
+              type="button"
+              disabled={!next}
+              onClick={() => next && onSelectProduct(next)}
+              className="inline-flex size-[36px] items-center justify-center rounded-[var(--radius-button)] text-muted-foreground hover:bg-[color:var(--background-hover)] disabled:opacity-30"
+              aria-label="Next product"
+            >
+              <ChevronRight className="size-[18px]" />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-[24px] pb-[28px]">
+          <div className="flex flex-col gap-[24px] lg:flex-row lg:gap-[28px]">
+            {/* Image gallery */}
+            <div className="flex w-full flex-col gap-[12px] lg:w-[52%] lg:min-w-0">
+              <div
+                className="relative flex aspect-[605/520] w-full items-center justify-center overflow-hidden rounded-[8px]"
+                style={{
+                  background: "var(--background-dimmed)",
+                  border: "1px solid var(--border-default)",
+                }}
+              >
+                <img
+                  src={thumbs[thumb] ?? productImgMain}
+                  alt={product.name}
+                  className="max-h-[85%] max-w-[90%] object-contain"
+                />
+                <button
+                  type="button"
+                  onClick={() => setSaved((v) => !v)}
+                  className="absolute top-[12px] right-[12px] inline-flex size-[32px] items-center justify-center rounded-full"
+                  style={{
+                    background: "var(--background-on-surface)",
+                    color: saved ? "var(--error-default)" : "var(--text-subdued)",
+                    border: "1px solid var(--border-default)",
+                  }}
+                  aria-label={saved ? "Remove from wishlist" : "Save product"}
+                  aria-pressed={saved}
+                >
+                  <Heart className="size-[16px]" fill={saved ? "currentColor" : "none"} />
+                </button>
+              </div>
+              <div className="flex gap-[10px] overflow-x-auto">
+                {thumbs.map((src, i) => (
+                  <button
+                    key={src}
+                    type="button"
+                    onClick={() => setThumb(i)}
+                    className="relative size-[64px] shrink-0 overflow-hidden rounded-[8px]"
+                    style={{
+                      border:
+                        thumb === i
+                          ? "1.5px solid var(--text-default)"
+                          : "1px solid var(--border-default)",
+                      background: "var(--background-dimmed)",
+                    }}
+                    aria-label={`Product image ${i + 1}`}
+                    aria-pressed={thumb === i}
+                  >
+                    <img src={src} alt="" className="size-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Product info */}
+            <div className="flex min-w-0 flex-1 flex-col gap-[16px]">
+              <div className="flex flex-col gap-[8px]">
+                <div className="flex flex-wrap items-center justify-between gap-[8px]">
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-[8px] font-['Sarabun',sans-serif] text-foreground"
+                    style={{ fontSize: 14 }}
+                  >
+                    <img
+                      src={adidasLogo}
+                      alt=""
+                      className="size-[24px] rounded-[8px] object-contain bg-white"
+                    />
+                    Visit the Adidas Store
+                  </button>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-[4px] font-['Sarabun',sans-serif] text-muted-foreground"
+                    style={{ fontSize: 14 }}
+                  >
+                    Share Product Info
+                    <Link2 className="size-[16px]" aria-hidden />
+                  </button>
+                </div>
+                <h2
+                  className="m-0 font-['Sarabun',sans-serif] text-foreground capitalize"
+                  style={{ fontSize: 24, fontWeight: 700, lineHeight: "33px" }}
+                >
+                  {product.name}
+                </h2>
+                <p
+                  className="m-0 font-['Sarabun',sans-serif] text-muted-foreground"
+                  style={{ fontSize: 18, lineHeight: "23px" }}
+                >
+                  ${price.includes(".") ? price : `${price}.00`}
+                </p>
+                <p
+                  className="m-0 font-['Sarabun',sans-serif] text-muted-foreground"
+                  style={{ fontSize: 12 }}
+                >
+                  {product.aiConv >= 1000 ? "1k+" : `${product.aiConv}+`} sold in the last 28 days
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="inline-flex h-[40px] w-full items-center justify-center font-['Sarabun',sans-serif] text-white"
+                style={{
+                  borderRadius: "var(--radius-button)",
+                  background: "var(--interactive-default, #1d66de)",
+                  fontSize: 14,
+                  fontWeight: 600,
+                }}
+              >
+                Apply to Brand
+              </button>
+
+              <div
+                className="inline-flex w-full gap-[4px] p-[4px]"
+                style={{
+                  borderRadius: "var(--radius-button)",
+                  background: "var(--background-dimmed)",
+                }}
+                role="tablist"
+                aria-label="Product sections"
+              >
+                {(
+                  [
+                    ["details", "Details"],
+                    ["ad-code", "Ad Code"],
+                    ["link", "Link"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === id}
+                    onClick={() => setTab(id)}
+                    className="flex-1 h-[32px] font-['Sarabun',sans-serif]"
+                    style={{
+                      borderRadius: "var(--radius-button)",
+                      background: tab === id ? "var(--background-on-surface)" : "transparent",
+                      color: "var(--text-default)",
+                      fontSize: 14,
+                      fontWeight: 600,
+                      boxShadow:
+                        tab === id ? "var(--elevation-sm, 0 1px 2px rgba(0,0,0,0.08))" : "none",
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {tab === "details" && (
+                <>
+                  <div className="grid grid-cols-2 gap-x-[16px] gap-y-[14px] sm:grid-cols-4">
+                    {marketplaceMetrics.map((m) => (
+                      <div key={m.label} className="flex flex-col gap-[2px]">
+                        <span
+                          className="font-['Sarabun',sans-serif] text-muted-foreground"
+                          style={{ fontSize: 12 }}
+                        >
+                          {m.label}
+                        </span>
+                        <span
+                          className="font-['Sarabun',sans-serif] text-foreground"
+                          style={{ fontSize: 14, fontWeight: 700 }}
+                        >
+                          {m.value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div
+                    className="grid grid-cols-2 gap-x-[16px] gap-y-[14px] sm:grid-cols-4 pt-[12px]"
+                    style={{ borderTop: "1px solid var(--border-default)" }}
+                  >
+                    {aiMetrics.map((m) => (
+                      <div key={m.label} className="flex flex-col gap-[2px]">
+                        <span
+                          className="font-['Sarabun',sans-serif] text-muted-foreground"
+                          style={{ fontSize: 12 }}
+                        >
+                          {m.label}
+                        </span>
+                        <span
+                          className="font-['Sarabun',sans-serif] text-foreground"
+                          style={{ fontSize: 14, fontWeight: 700 }}
+                        >
+                          {m.value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div
+                    className="flex flex-col gap-[16px] pt-[16px]"
+                    style={{ borderTop: "1px solid var(--border-default)" }}
+                  >
+                    {detailRows.map((row) => (
+                      <div key={row.label} className="flex gap-[16px] items-start">
+                        <span
+                          className="w-[112px] shrink-0 font-['Sarabun',sans-serif] text-foreground"
+                          style={{ fontSize: 16, fontWeight: 700, lineHeight: "24px" }}
+                        >
+                          {row.label}
+                        </span>
+                        <div
+                          className="min-w-0 flex-1 font-['Sarabun',sans-serif] text-foreground"
+                          style={{ fontSize: 14, lineHeight: "24px" }}
+                        >
+                          {row.value}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {tab === "ad-code" && (
+                <div
+                  className="rounded-[8px] p-[16px] font-['Sarabun',sans-serif] text-muted-foreground"
+                  style={{
+                    border: "1px solid var(--border-default)",
+                    background: "var(--background-dimmed)",
+                    fontSize: 13,
+                    lineHeight: 1.5,
+                  }}
+                >
+                  Ad code for <strong className="text-foreground">{product.name}</strong> will appear
+                  here after you apply to brand. Tracking parameters use the AI-assisted catalog
+                  SKU <code className="text-foreground">AD-{product.id.toUpperCase()}-2026</code>.
+                </div>
+              )}
+
+              {tab === "link" && (
+                <div
+                  className="rounded-[8px] p-[16px] flex flex-col gap-[10px]"
+                  style={{
+                    border: "1px solid var(--border-default)",
+                    background: "var(--background-dimmed)",
+                  }}
+                >
+                  <span
+                    className="font-['Sarabun',sans-serif] text-foreground"
+                    style={{ fontSize: 14, fontWeight: 700 }}
+                  >
+                    Tracking link
+                  </span>
+                  <code
+                    className="break-all font-['Roboto_Mono',monospace] text-muted-foreground"
+                    style={{ fontSize: 12, lineHeight: 1.5 }}
+                  >
+                    {`https://go.impact.com/adidas/${product.id}?subId1=ai-assisted`}
+                  </code>
+                  <button
+                    type="button"
+                    className="self-start inline-flex h-[32px] items-center px-[14px] font-['Sarabun',sans-serif] text-white"
+                    style={{
+                      borderRadius: "var(--radius-button)",
+                      background: "var(--interactive-default, #1d66de)",
+                      fontSize: 13,
+                      fontWeight: 600,
+                    }}
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(
+                        `https://go.impact.com/adidas/${product.id}?subId1=ai-assisted`,
+                      );
+                    }}
+                  >
+                    Copy link
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+}
+
 function PathsTable({
   onSelect,
   compact,
@@ -1157,47 +1638,6 @@ function OverviewBody({
 
   return (
     <>
-      <div
-        className="w-full p-[16px] flex flex-col gap-[8px]"
-        style={{
-          ...surfaceCardStyle,
-          background: "color-mix(in srgb, var(--accent, #0077DB) 6%, var(--background-on-surface))",
-          borderColor: "var(--accent, #0077DB)",
-        }}
-      >
-        <span className="text-foreground" style={widgetTitleStyle}>
-          In plain English
-        </span>
-        <p
-          className="m-0 font-['Sarabun',sans-serif] text-foreground"
-          style={{ fontSize: 14, lineHeight: 1.5 }}
-        >
-          Shoppers who interacted with an AI assistant before buying show up here. That is{" "}
-          <strong style={{ fontWeight: 700 }}>observed participation</strong> — not causal proof, not
-          commission to AI, and not a reason to change last-click credit by itself.
-        </p>
-        <div className="flex flex-wrap gap-[8px] mt-[4px]">
-          {["1 · Observe AI in the journey", "2 · See partners present vs credited", "3 · Use modeled ranges as directional only"].map(
-            (step) => (
-              <span
-                key={step}
-                className="inline-flex h-[28px] items-center px-[10px] font-['Sarabun',sans-serif]"
-                style={{
-                  borderRadius: "var(--radius-button)",
-                  background: "var(--background-on-surface)",
-                  border: "1px solid var(--border-default)",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: "var(--text-default)",
-                }}
-              >
-                {step}
-              </span>
-            ),
-          )}
-        </div>
-      </div>
-
       <div className="flex gap-[12px] w-full flex-wrap">
         {AIC_KPIS.map((metric) => {
           const selected = selectedMetric === metric.id;
@@ -1845,7 +2285,13 @@ function JourneyMixBody({
   );
 }
 
-function ProductsBody() {
+function ProductsBody({
+  onOpenProduct,
+  onOpenPartnerByName,
+}: {
+  onOpenProduct: (p: CommerceProduct) => void;
+  onOpenPartnerByName: (name: string) => void;
+}) {
   return (
     <>
       <div className="flex gap-[12px] w-full flex-col xl:flex-row">
@@ -1942,8 +2388,8 @@ function ProductsBody() {
           className="font-['Sarabun',sans-serif] text-muted-foreground mb-[14px]"
           style={{ fontSize: "var(--text-sm)", lineHeight: 1.4 }}
         >
-          Ranked by AI-assisted revenue. Top partner is the enrichment leader most often present —
-          not necessarily the credited last click.
+          Ranked by AI-assisted revenue. Click a product for detail. Top partner is the enrichment
+          leader most often present — not necessarily the credited last click.
         </p>
         <div className="w-full overflow-x-auto">
           <table className="w-full min-w-[800px] border-collapse">
@@ -1965,11 +2411,15 @@ function ProductsBody() {
             <tbody>
               {AIC_PRODUCTS.map((p) => (
                 <tr key={p.id} style={{ borderBottom: "1px solid var(--border-default)" }}>
-                  <td
-                    className="px-[8px] py-[12px] font-['Sarabun',sans-serif] text-foreground"
-                    style={{ fontSize: 14, fontWeight: 700 }}
-                  >
-                    {p.name}
+                  <td className="px-[8px] py-[12px]">
+                    <button
+                      type="button"
+                      onClick={() => onOpenProduct(p)}
+                      className="font-['Sarabun',sans-serif] text-left text-[color:var(--text-interactive)] hover:underline"
+                      style={{ fontSize: 14, fontWeight: 700 }}
+                    >
+                      {p.name}
+                    </button>
                   </td>
                   <td
                     className="px-[8px] py-[12px] font-['Sarabun',sans-serif] text-muted-foreground"
@@ -2001,11 +2451,15 @@ function ProductsBody() {
                   >
                     {p.aov}
                   </td>
-                  <td
-                    className="px-[8px] py-[12px] font-['Sarabun',sans-serif] text-[color:var(--text-interactive)]"
-                    style={{ fontSize: 13, fontWeight: 600 }}
-                  >
-                    {p.topPartner}
+                  <td className="px-[8px] py-[12px]">
+                    <button
+                      type="button"
+                      onClick={() => onOpenPartnerByName(p.topPartner)}
+                      className="font-['Sarabun',sans-serif] text-left text-[color:var(--text-interactive)] hover:underline"
+                      style={{ fontSize: 13, fontWeight: 600 }}
+                    >
+                      {p.topPartner}
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -2033,6 +2487,7 @@ export function AiAssistedCommerceReportPage() {
 
   const [pathId, setPathId] = useState<string | null>(null);
   const [partnerOpenId, setPartnerOpenId] = useState<string | null>(partnerId);
+  const [productId, setProductId] = useState<string | null>(null);
   const [opportunityFlow, setOpportunityFlow] = useState<OpportunityFlowState>(null);
 
   useEffect(() => {
@@ -2046,6 +2501,10 @@ export function AiAssistedCommerceReportPage() {
   const selectedPartner = useMemo(
     () => AIC_PARTNERS.find((p) => p.id === partnerOpenId) ?? null,
     [partnerOpenId],
+  );
+  const selectedProduct = useMemo(
+    () => AIC_PRODUCTS.find((p) => p.id === productId) ?? null,
+    [productId],
   );
 
   const openJourneyMix = () => {
@@ -2071,7 +2530,12 @@ export function AiAssistedCommerceReportPage() {
 
   const openPartner = (p: CommercePartner) => {
     setOpportunityFlow(null);
+    setProductId(null);
     setPartnerOpenId(p.id);
+    if (view === "products") {
+      // Stay on Products & Categories — open partner evidence in place
+      return;
+    }
     if (view === "journey-mix") {
       const nextParams = new URLSearchParams(params);
       nextParams.set("tab", "partners");
@@ -2085,6 +2549,17 @@ export function AiAssistedCommerceReportPage() {
   const openPartnerById = (id: string) => {
     const partner = AIC_PARTNERS.find((p) => p.id === id);
     if (partner) openPartner(partner);
+  };
+
+  const openPartnerByName = (name: string) => {
+    const partner = AIC_PARTNERS.find((p) => p.name === name);
+    if (partner) openPartner(partner);
+  };
+
+  const openProduct = (p: CommerceProduct) => {
+    setOpportunityFlow(null);
+    setPartnerOpenId(null);
+    setProductId(p.id);
   };
 
   const closePartner = () => {
@@ -2169,16 +2644,25 @@ export function AiAssistedCommerceReportPage() {
         />
       )}
 
-      {view === "products" && <ProductsBody />}
+      {view === "products" && (
+        <ProductsBody onOpenProduct={openProduct} onOpenPartnerByName={openPartnerByName} />
+      )}
 
       <TvrInsightInjection
         insights={bottomInsights}
-        surfaceLabel="More opportunities"
+        surfaceLabel="Insights & Recommendations"
         onAction={handleInsightAction}
       />
 
       <PathSlideout path={selectedPath} onClose={() => setPathId(null)} />
       <PartnerEvidenceSlideout partner={selectedPartner} onClose={closePartner} />
+      <ProductSlideout
+        product={selectedProduct}
+        products={AIC_PRODUCTS}
+        onClose={() => setProductId(null)}
+        onOpenPartner={openPartnerByName}
+        onSelectProduct={openProduct}
+      />
       <OpportunityFlowSlideout
         state={opportunityFlow}
         onClose={() => setOpportunityFlow(null)}

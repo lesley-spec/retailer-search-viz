@@ -260,6 +260,11 @@
   --button-primary: #0077DB;
   --button-primary-foreground: #FFFFFF;
   --button-primary-hover: #005AAA;
+  /* Styleguide V2 secondary button */
+  --button-secondary: #F0F1F3;
+  --button-secondary-foreground: #25282F;
+  --button-secondary-border: #F0F1F3;
+  --button-secondary-hover: #E4E5E8;
   --button-disabled: #D2D7E1;
   --button-disabled-foreground: #A0A5AF;
   --button-focus-ring: #121212;
@@ -472,6 +477,11 @@
   --button-primary: #006ECA;
   --button-primary-foreground: #FFFFFF;
   --button-primary-hover: #1E82DC;
+  /* Styleguide V2 secondary button (dark) */
+  --button-secondary: #2D3239;
+  --button-secondary-foreground: #E4E5E8;
+  --button-secondary-border: #2D3239;
+  --button-secondary-hover: #3C414B;
   --button-disabled: #3C414B;
   --button-disabled-foreground: #6E737D;
   --button-focus-ring: #FFFFFF;
@@ -599,6 +609,10 @@
   --color-button-primary: var(--button-primary);
   --color-button-primary-foreground: var(--button-primary-foreground);
   --color-button-primary-hover: var(--button-primary-hover);
+  --color-button-secondary: var(--button-secondary);
+  --color-button-secondary-foreground: var(--button-secondary-foreground);
+  --color-button-secondary-border: var(--button-secondary-border);
+  --color-button-secondary-hover: var(--button-secondary-hover);
   --color-button-disabled: var(--button-disabled);
   --color-button-disabled-foreground: var(--button-disabled-foreground);
   --color-button-focus-ring: var(--button-focus-ring);
