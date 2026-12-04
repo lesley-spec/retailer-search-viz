@@ -1233,7 +1233,8 @@ function ReportPublisher() {
       onClear={reset}
       items={[
         { value: f.range, onChange: set("range"), options: rangeOpts(true) },
-        { value: f.country, onChange: set("country"), options: opts(Object.keys(COUNTRIES)).map((o) => ({ value: o.value, label: "Gardening Supplies - " + o.label })) },
+        { value: f.country, onChange: set("country"), options: opts(Object.keys(COUNTRIES)) },
+        { value: "Gardening-Supplies", onChange: () => {}, options: [{ value: "Gardening-Supplies", label: "Gardening Supplies" }] },
         { value: f.model, onChange: set("model"), options: opts(Object.keys(MODELS)) },
         relFilter,
         { value: f.prompt, onChange: set("prompt"), options: [{ value: "all", label: "Prompt · All" }, ...PUB_PROMPTS.map((p) => ({ value: p, label: p }))] },
