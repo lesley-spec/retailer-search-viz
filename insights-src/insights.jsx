@@ -15,6 +15,8 @@ const __ih = (...a) => Z_React.createElement(...a);
 const __iFrag = Symbol.for("react.fragment");
 const useState = (v) => Z_React.useState(v);
 const useMemo = (f, d) => Z_React.useMemo(f, d);
+const useRef = (v) => Z_React.useRef(v);
+const useEffect = (f, d) => Z_React.useEffect(f, d);
 
 // ---------- formatting ----------
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
@@ -55,11 +57,203 @@ function useFilters(init) {
   return { f, set: (k) => (v) => setF((p) => ({ ...p, [k]: v })), reset: () => setF(init) };
 }
 
+// Single Select menu with a search field (Figma "Single Select": search bar on top, 40px items, scroll bar on the right).
+// Used for filters with long option lists; short lists keep the native select chip.
+const SS_FONT = { fontFamily: "'Sarabun', sans-serif", fontSize: 14, lineHeight: "18px" };
+
+function SearchSelect({ value, onChange, options }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [hi, setHi] = useState(0);
+  const [sc, setSc] = useState({ top: 0, h: 0, vh: 0 });
+  const wrap = useRef(null);
+  const list = useRef(null);
+  const drag = useRef(null);
+  const cur = options.find((o) => o.value === value) || options[0];
+  const needle = q.trim().toLowerCase();
+  const shown = options.filter((o) => o.label.toLowerCase().includes(needle));
+  const longest = Math.max(...options.map((o) => o.label.length));
+  const chipW = clamp(Math.round(longest * 8 + 64), 170, 340);
+
+  const close = () => {
+    setOpen(false);
+    setQ("");
+  };
+  const pick = (v) => {
+    onChange(v);
+    close();
+  };
+  const measure = () => {
+    const el = list.current;
+    if (el) setSc({ top: el.scrollTop, h: el.scrollHeight, vh: el.clientHeight });
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const down = (e) => wrap.current && !wrap.current.contains(e.target) && close();
+    document.addEventListener("mousedown", down);
+    return () => document.removeEventListener("mousedown", down);
+  }, [open]);
+
+  useEffect(() => {
+    if (open) measure();
+  }, [open, q]);
+
+  // keep the highlighted row in view when using the arrow keys
+  useEffect(() => {
+    const el = list.current;
+    const row = el && el.children[hi];
+    if (!row) return;
+    if (row.offsetTop < el.scrollTop) el.scrollTop = row.offsetTop;
+    else if (row.offsetTop + row.offsetHeight > el.scrollTop + el.clientHeight) el.scrollTop = row.offsetTop + row.offsetHeight - el.clientHeight;
+  }, [hi]);
+
+  useEffect(() => {
+    const move = (e) => {
+      const d = drag.current;
+      if (!d) return;
+      list.current.scrollTop = d.top + ((e.clientY - d.y) / d.room) * (d.h - d.vh);
+    };
+    const up = () => (drag.current = null);
+    document.addEventListener("mousemove", move);
+    document.addEventListener("mouseup", up);
+    return () => {
+      document.removeEventListener("mousemove", move);
+      document.removeEventListener("mouseup", up);
+    };
+  }, []);
+
+  const onKey = (e) => {
+    if (e.key === "ArrowDown") (e.preventDefault(), setHi(Math.min(shown.length - 1, hi + 1)));
+    else if (e.key === "ArrowUp") (e.preventDefault(), setHi(Math.max(0, hi - 1)));
+    else if (e.key === "Enter" && shown[hi]) (e.preventDefault(), pick(shown[hi].value));
+    else if (e.key === "Escape") close();
+  };
+
+  const track = sc.vh - 8;
+  const overflow = sc.h > sc.vh + 1;
+  const thumbH = overflow ? Math.max(28, (sc.vh / sc.h) * track) : 0;
+  const room = track - thumbH;
+  const thumbTop = overflow ? (sc.top / (sc.h - sc.vh)) * room : 0;
+
+  return (
+    <div ref={wrap} style={{ position: "relative", display: "inline-flex" }}>
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => (open ? close() : (setOpen(true), setHi(Math.max(0, options.findIndex((o) => o.value === value)))))}
+        title={cur.label}
+        style={{ ...Z_SelectStyle, height: 40, width: chipW, textAlign: "left", cursor: "pointer", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+      >
+        {cur.label}
+      </button>
+      <Z_Chevron />
+      {open && (
+        <div
+          style={{
+            position: "absolute",
+            top: 44,
+            left: 0,
+            zIndex: 60,
+            width: Math.max(255, chipW),
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+            background: "var(--background-on-surface, var(--card))",
+            border: "1px solid var(--border-default, var(--border))",
+            borderRadius: "var(--radius-menu, 8px)",
+          }}
+        >
+          <style>{".ins-ss-input::placeholder{color:var(--text-placeholder);opacity:1}"}</style>
+          <div style={{ padding: 8 }}>
+            <input
+              autoFocus
+              className="ins-ss-input"
+              value={q}
+              placeholder="Search"
+              onChange={(e) => (setQ(e.target.value), setHi(0))}
+              onKeyDown={onKey}
+              style={{
+                ...SS_FONT,
+                boxSizing: "border-box",
+                width: "100%",
+                height: 40,
+                padding: "7px 12px",
+                background: "transparent",
+                color: "var(--text-default)",
+                border: "1px solid var(--border-interactive, var(--border))",
+                borderRadius: "var(--radius-input, 8px)",
+                outline: "none",
+              }}
+            />
+          </div>
+          <div style={{ display: "flex", alignItems: "stretch" }}>
+            <div
+              ref={list}
+              role="listbox"
+              onScroll={measure}
+              style={{ flex: 1, minWidth: 0, maxHeight: 240, overflowY: "auto", scrollbarWidth: "none", msOverflowStyle: "none" }}
+            >
+              {shown.length === 0 && (
+                <div style={{ ...SS_FONT, padding: "8px 16px", minHeight: 40, display: "flex", alignItems: "center", color: "var(--text-placeholder)" }}>No results</div>
+              )}
+              {shown.map((o, i) => (
+                <div
+                  key={o.value}
+                  role="option"
+                  aria-selected={o.value === value}
+                  onMouseEnter={() => setHi(i)}
+                  onClick={() => pick(o.value)}
+                  style={{
+                    ...SS_FONT,
+                    boxSizing: "border-box",
+                    minHeight: 40,
+                    padding: "8px 16px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    cursor: "pointer",
+                    color: "var(--text-default)",
+                    fontWeight: o.value === value ? 600 : 400,
+                    background: i === hi ? "var(--background-hover)" : "var(--background-on-surface, var(--card))",
+                  }}
+                >
+                  <span style={{ flex: 1, minWidth: 0 }}>{o.label}</span>
+                  {o.value === value && (
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+                      <path d="M2.5 6.5L5 9L9.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </div>
+              ))}
+            </div>
+            {overflow && (
+              <div style={{ width: 14, boxSizing: "border-box", padding: 4, borderLeft: "1px solid var(--border-subdued, var(--border))", flexShrink: 0 }}>
+                <div style={{ position: "relative", height: track }}>
+                  <div
+                    onMouseDown={(e) => (e.preventDefault(), (drag.current = { y: e.clientY, top: sc.top, h: sc.h, vh: sc.vh, room }))}
+                    style={{ position: "absolute", top: thumbTop, width: 6, height: thumbH, borderRadius: 9999, background: "var(--border-interactive, var(--border))", cursor: "pointer" }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function FilterBar({ items, onClear }) {
   return (
     <div style={{ display: "flex", width: "100%", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
       {items.map((it, i) => (
-        <Z_Select key={i} value={it.value} onChange={it.onChange} options={it.options} />
+        it.searchable ?? it.options.length >= 6 ? (
+          <SearchSelect key={i} value={it.value} onChange={it.onChange} options={it.options} />
+        ) : (
+          <Z_Select key={i} value={it.value} onChange={it.onChange} options={it.options} />
+        )
       ))}
       <button
         type="button"

@@ -20,6 +20,8 @@ TOKENS = {
     "useLocation": "Fs",
     "Page": "Sr",          # standard report page: title, breadcrumbs, filter slot
     "Select": "Fi",        # filter select
+    "SelectStyle": "hAe",  # filter chip style
+    "Chevron": "vAe",      # filter chip chevron
     "Search": "t0",        # search input
     "Kpi": "U1",           # stat card
     "ChartCard": "io",     # chart card
