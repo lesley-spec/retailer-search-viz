@@ -350,6 +350,59 @@ function KpiRow({ items }) {
     </div>
   );
 }
+// ---------- card shells: same look as the platform widgets ----------
+// Title on the first line, description directly under it, then the widget body.
+function CardHeader({ title, subtitle, right }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 12,
+        padding: "14px 52px 14px 20px",
+        borderBottom: "1px solid var(--border-default, var(--border))",
+      }}
+    >
+      <div style={{ minWidth: 0 }}>
+        <div className="text-foreground" style={Z_TitleStyle}>{title}</div>
+        {subtitle ? (
+          <div style={{ fontFamily: "'Sarabun', sans-serif", fontSize: "var(--text-sm)", lineHeight: "1.4", color: "var(--text-subdued)", marginTop: 2 }}>
+            {subtitle}
+          </div>
+        ) : null}
+      </div>
+      {right ? <div style={{ display: "flex", flexShrink: 0, alignItems: "center", gap: 8 }}>{right}</div> : null}
+    </div>
+  );
+}
+function ChartCard({ title, subtitle, children }) {
+  return (
+    <div className="group relative w-full" style={Z_Card}>
+      <div className="absolute top-[8px] right-[8px] z-10">
+        <Z_WidgetMenu widgetTitle={title} />
+      </div>
+      <CardHeader title={title} subtitle={subtitle} />
+      <div style={{ padding: "16px 20px" }}>{children}</div>
+    </div>
+  );
+}
+function TableCard({ title, subtitle, count, countLabel, children }) {
+  return (
+    <div className="group relative w-full overflow-hidden" style={Z_Card}>
+      <div className="absolute top-[8px] right-[8px] z-10">
+        <Z_WidgetMenu widgetTitle={title} />
+      </div>
+      <CardHeader
+        title={title}
+        subtitle={subtitle}
+        right={count != null ? <span style={{ fontFamily: "'Sarabun', sans-serif", fontSize: "var(--text-sm)", color: "var(--text-subdued)" }}>{count} {countLabel}</span> : null}
+      />
+      {children}
+    </div>
+  );
+}
+
 function Hint({ children }) {
   return (
     <div style={{ fontFamily: "'Sarabun', sans-serif", fontSize: "var(--text-sm)", color: "var(--text-subdued)", marginBottom: 8 }}>
@@ -404,8 +457,7 @@ const youColor = (d) => (d.isYou ? Z_Chart.primary : Z_Chart.secondary);
 function TrendCard({ g, f }) {
   const data = useMemo(() => buildTrend(g, f), [g, f.range, f.country, f.model]);
   return (
-    <Z_ChartCard title="Share of Shopping Links Over Time">
-      <Hint>Weekly or daily share of shopping links, you versus the top competitor. Hover for the exact value.</Hint>
+    <ChartCard title="Share of Shopping Links Over Time" subtitle="Weekly or daily share of shopping links, you versus the top competitor. Hover for the exact value.">
       <Z_RC width="100%" height={240}>
         <Z_LineChart data={data} margin={{ top: 4, right: 12, left: -8, bottom: 0 }}>
           <Z_Grid strokeDasharray={Z_Chart.gridDash} stroke={Z_Chart.gridStroke} vertical={false} />
@@ -417,7 +469,7 @@ function TrendCard({ g, f }) {
           <Z_Line isAnimationActive={false} type="monotone" dataKey="lead" name={"Top competitor (" + g.leader.name + ")"} stroke={Z_Chart.secondary} strokeWidth={2} dot={false} activeDot={{ r: 4, strokeWidth: 0, fill: Z_Chart.secondary }} />
         </Z_LineChart>
       </Z_RC>
-    </Z_ChartCard>
+    </ChartCard>
   );
 }
 
@@ -502,10 +554,7 @@ function DataTable({ title, subtitle, columns, rows, pageSize = 10, searchBy, se
     setSort((s) => (s && s.col === i ? { col: i, dir: s.dir === "asc" ? "desc" : "asc" } : { col: i, dir: i === 0 || columns[i].align !== "right" ? "asc" : "desc" }));
   };
   return (
-    <Z_TableCard title={title} count={filtered.length} countLabel="rows">
-      {subtitle ? (
-        <div style={{ padding: "10px 20px 0", fontFamily: "'Sarabun', sans-serif", fontSize: "var(--text-sm)", color: "var(--text-subdued)" }}>{subtitle}</div>
-      ) : null}
+    <TableCard title={title} subtitle={subtitle} count={filtered.length} countLabel="rows">
       {searchBy || toolbar ? (
         <div style={{ display: "flex", gap: 8, alignItems: "center", padding: "12px 20px 4px" }}>
           {searchBy ? (
@@ -557,7 +606,7 @@ function DataTable({ title, subtitle, columns, rows, pageSize = 10, searchBy, se
           <Pager disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)}>›</Pager>
         </div>
       </div>
-    </Z_TableCard>
+    </TableCard>
   );
 }
 
@@ -690,22 +739,20 @@ function PromptsTable({ g }) {
 function RetailerBarsCard({ g, title, subtitle }) {
   const data = g.rets.slice(0, 8).map((r) => ({ name: youLabel(r.name), value: r.share, isYou: r.name === YOU }));
   return (
-    <Z_ChartCard title={title}>
-      <Hint>{subtitle}</Hint>
+    <ChartCard title={title} subtitle={subtitle}>
       <HBars data={data} colorFor={youColor} valueName="Share of links" />
       <div style={{ marginTop: 8 }}>
         <Legend items={[{ label: "You", color: Z_Chart.primary }, { label: "Competitors", color: Z_Chart.secondary }]} />
       </div>
-    </Z_ChartCard>
+    </ChartCard>
   );
 }
 function BrandBarsCard({ g, title = "Brands AI Recommends" }) {
   const data = g.brands.slice(0, 8).map((b) => ({ name: b.name, value: b.share }));
   return (
-    <Z_ChartCard title={title}>
-      <Hint>Share of product mentions</Hint>
+    <ChartCard title={title} subtitle="Share of product mentions">
       <HBars data={data} colorFor={() => Z_Chart.primary} valueName="AI share" />
-    </Z_ChartCard>
+    </ChartCard>
   );
 }
 
@@ -763,8 +810,7 @@ function YouVsLeader({ g }) {
     .slice(0, 6)
     .map((b) => ({ name: b.name, you: b.youpct, lead: b.leadpct, leader: b.lead }));
   return (
-    <Z_ChartCard title="You Vs Leading Competitor">
-      <Hint>Share of each brand's shopping links</Hint>
+    <ChartCard title="You Vs Leading Competitor" subtitle="Share of each brand's shopping links">
       <Z_RC width="100%" height={data.length * 54 + 20}>
         <Z_BarChart data={data} layout="vertical" margin={{ top: 0, right: 40, left: 4, bottom: 0 }} barGap={2}>
           <Z_Grid strokeDasharray={Z_Chart.gridDash} stroke={Z_Chart.gridStroke} horizontal={false} />
@@ -780,7 +826,7 @@ function YouVsLeader({ g }) {
         </Z_BarChart>
       </Z_RC>
       <Legend items={[{ label: "You", color: Z_Chart.primary }, { label: "Leading competitor", color: Z_Chart.secondary }]} />
-    </Z_ChartCard>
+    </ChartCard>
   );
 }
 function ReportV2() {
@@ -868,7 +914,7 @@ function ReportV3() {
       />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(" + gs.length + ", 1fr)", gap: 16, width: "100%" }}>
         {gs.map((g) => (
-          <Z_ChartCard key={g.key} title={g.label + " · Concentration"}>
+          <ChartCard key={g.key} title={g.label + " · Concentration"}>
             <HBars
               height={130}
               valueName="Share"
@@ -879,34 +925,34 @@ function ReportV3() {
               ]}
               colorFor={youColor}
             />
-          </Z_ChartCard>
+          </ChartCard>
         ))}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(" + gs.length + ", 1fr)", gap: 16, width: "100%" }}>
         {gs.map((g) => (
-          <Z_ChartCard key={g.key} title={g.label + " · Brands AI Recommends"}>
+          <ChartCard key={g.key} title={g.label + " · Brands AI Recommends"}>
             <HBars height={190} valueName="AI share" data={g.brands.slice(0, 5).map((b) => ({ name: b.name, value: b.share }))} colorFor={() => Z_Chart.tertiary} />
-          </Z_ChartCard>
+          </ChartCard>
         ))}
       </div>
       {f.cat === "all" ? (
         <Cols>
-          <Z_ChartCard title="Pet Supplies">
+          <ChartCard title="Pet Supplies">
             <div style={{ fontFamily: "'Sarabun', sans-serif", color: "var(--text-default)" }}>
               <div style={{ fontWeight: 700, marginBottom: 6 }}>No Shopping Data Yet</div>
               <div style={{ color: "var(--text-subdued)", fontSize: "var(--text-sm)" }}>
                 Shopping tracking is not turned on for this category. Add shopping prompts to start collecting ChatGPT shopping links.
               </div>
             </div>
-          </Z_ChartCard>
-          <Z_ChartCard title="Furniture">
+          </ChartCard>
+          <ChartCard title="Furniture">
             <div style={{ fontFamily: "'Sarabun', sans-serif", color: "var(--text-default)" }}>
               <div style={{ fontWeight: 700, marginBottom: 6 }}>No Shopping Results In This Window</div>
               <div style={{ color: "var(--text-subdued)", fontSize: "var(--text-sm)" }}>
                 Your prompts ran in the last 30 days, but ChatGPT did not return any shopping links. Try again after the next refresh.
               </div>
             </div>
-          </Z_ChartCard>
+          </ChartCard>
         </Cols>
       ) : null}
     </Z_Page>
@@ -1230,8 +1276,7 @@ function ReportPublisher() {
         ]}
       />
       <Cols>
-        <Z_ChartCard title="Mentions By Relationship">
-          <Hint>Share of publisher mentions, latest report date</Hint>
+        <ChartCard title="Mentions By Relationship" subtitle="Share of publisher mentions, latest report date">
           <div style={{ position: "relative", width: "100%", height: 260 }}>
             <Z_RC width="100%" height={260}>
               <Z_PieChart>
@@ -1248,9 +1293,8 @@ function ReportPublisher() {
             </div>
           </div>
           <Legend items={[{ label: "Joined partners · " + fmt(d.joinedM), color: Z_Chart.primary }, { label: "Not joined · " + fmt(d.notM), color: Z_Chart.secondary }]} />
-        </Z_ChartCard>
-        <Z_ChartCard title="Publisher Mentions By Product">
-          <Hint>Mentions for the top 8 products, latest report date</Hint>
+        </ChartCard>
+        <ChartCard title="Publisher Mentions By Product" subtitle="Mentions for the top 8 products, latest report date">
           <Z_RC width="100%" height={290}>
             <Z_BarChart data={d.perProduct} layout="vertical" margin={{ top: 0, right: 20, left: 4, bottom: 0 }}>
               <Z_Grid strokeDasharray={Z_Chart.gridDash} stroke={Z_Chart.gridStroke} horizontal={false} />
@@ -1262,17 +1306,16 @@ function ReportPublisher() {
             </Z_BarChart>
           </Z_RC>
           <Legend items={[{ label: "Joined", color: Z_Chart.primary }, { label: "Not joined", color: Z_Chart.secondary }]} />
-        </Z_ChartCard>
+        </ChartCard>
       </Cols>
 
       <SectionTitle>Partnership Opportunities</SectionTitle>
-      <Z_ChartCard title="Top Publishers By Articles">
-        <Hint>Latest report date. Colour shows relationship. Hover a tile for the exact numbers.</Hint>
+      <ChartCard title="Top Publishers By Articles" subtitle="Latest report date. Colour shows relationship. Hover a tile for the exact numbers.">
         <div style={{ marginBottom: 10 }}>
           <Legend items={[{ label: "Joined", color: Z_Chart.primary }, { label: "Not joined", color: Z_Chart.secondary }]} />
         </div>
         <Treemap pubs={d.pubs} />
-      </Z_ChartCard>
+      </ChartCard>
 
       <DataTable
         title="Products And The Publishers Promoting Them"

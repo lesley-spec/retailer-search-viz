@@ -28,6 +28,8 @@ TOKENS = {
     "Td": "tt",
     "Chart": "de",         # shared chart styling (tooltip, axis, series colours)
     "Card": "a0",          # card surface style
+    "TitleStyle": "Pn",    # widget title text style
+    "WidgetMenu": "F1",    # widget "Ask Impact" menu
     "RC": "Na",            # Recharts: ResponsiveContainer
     "BarChart": "qs",
     "LineChart": "qu",
