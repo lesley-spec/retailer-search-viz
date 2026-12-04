@@ -37,7 +37,7 @@ jobs:
         run: |
           cd partner
           npm ci || npm install
-          VITE_BASE=/Datalab-AI/partner/ npm run build
+          VITE_BASE=/retailer-search-viz/partner/ npm run build
           mkdir -p ../dist/partner
           cp -R dist/. ../dist/partner/
           # Keep client routes working if someone hits a nested path under /partner/

@@ -18,7 +18,7 @@ function figmaAssetResolver() {
 
 export default defineConfig({
   // Served from https://lesley-spec.github.io/one-program-1/ on GitHub Pages
-  base: '/Datalab-AI/',
+  base: '/retailer-search-viz/',
   plugins: [
     figmaAssetResolver(),
     // The React and Tailwind plugins are both required for Make, even if
