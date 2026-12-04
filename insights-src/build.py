@@ -90,6 +90,8 @@ def main():
     )
 
     s = open(BUNDLE, encoding="utf8").read()
+    # rail item and redirects point at the first report in the Insights nav
+    s = s.replace("/insights/ai-search-visibility/retailer-intelligence-v1", "/insights/ai-search-visibility/retailer-intelligence")
     if "/*INS-START*/" in s:
         a = s.index("/*INS-START*/")
         b = s.index("/*INS-END*/") + len("/*INS-END*/")

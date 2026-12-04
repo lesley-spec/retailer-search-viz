@@ -739,7 +739,7 @@ function ReportV1() {
   const fs = useFilters({ range: "30", country: "United States", cat: "Childrens-Toys", model: "ChatGPT" });
   const g = buildCategory(fs.f.cat, fs.f);
   return (
-    <Z_Page title="V1 · Full stacked report" subtitle={g.label + " · Every section in one long page"} sectionLabel="AI Search Visibility" customFilters={<CategoryFilters fs={fs} />}>
+    <Z_Page title="Retailer Intelligence" subtitle={g.label + " · Every section in one long page"} sectionLabel="AI Search Visibility" customFilters={<CategoryFilters fs={fs} />}>
       <RetailerKpis g={g} />
       <TrendCard g={g} f={fs.f} />
       <Cols>
@@ -787,7 +787,7 @@ function ReportV2() {
   const fs = useFilters({ range: "30", country: "United States", cat: "Gardening-Supplies", model: "ChatGPT" });
   const g = buildCategory(fs.f.cat, fs.f);
   return (
-    <Z_Page title="V2 · Opportunity-led" subtitle={g.label + " · Lead with the biggest opportunity"} sectionLabel="AI Search Visibility" customFilters={<CategoryFilters fs={fs} />}>
+    <Z_Page title="Retailer Opportunities" subtitle={g.label + " · Lead with the biggest opportunity"} sectionLabel="AI Search Visibility" customFilters={<CategoryFilters fs={fs} />}>
       <RetailerKpis g={g} fourth={{ label: "Brands With A Gap · " + pct(g.gapShare) + " of recommended brand mentions", value: String(g.gapCount) }} />
       <TrendCard g={g} f={fs.f} />
       <Cols>
@@ -833,7 +833,7 @@ function ReportV3() {
   const best = (r) => (r.name === YOU ? 1e6 : Math.max(...gs.map((g) => r[g.key] || 0)));
   const sorted = shareRows.sort((a, b) => best(b) - best(a));
   return (
-    <Z_Page title="V3 · Category comparison" subtitle={f.cat === "all" ? "All three categories side by side" : cats[0].label + " · One category"} sectionLabel="AI Search Visibility" customFilters={filters}>
+    <Z_Page title="Category Comparison" subtitle={f.cat === "all" ? "All three categories side by side" : cats[0].label + " · One category"} sectionLabel="AI Search Visibility" customFilters={filters}>
       <KpiRow items={gs.map((g) => ({ label: g.label + " · " + pct(g.you.share) + " of shopping links", value: "#" + g.rank + " of " + g.nret }))} />
       <DataTable
         title="Retailer Share By Category"
@@ -918,7 +918,7 @@ function ReportV4() {
   const fs = useFilters({ range: "30", country: "United States", cat: "Childrens-Toys", model: "ChatGPT" });
   const g = buildCategory(fs.f.cat, fs.f);
   return (
-    <Z_Page title="V4 · Detailed report" subtitle={g.label + " · Full detail for analysts"} sectionLabel="AI Search Visibility" customFilters={<CategoryFilters fs={fs} rolling />}>
+    <Z_Page title="Brand Index" subtitle={g.label + " · Full detail for analysts"} sectionLabel="AI Search Visibility" customFilters={<CategoryFilters fs={fs} rolling />}>
       <RetailerKpis g={g} />
       <TrendCard g={g} f={fs.f} />
       <Cols>
@@ -1207,7 +1207,7 @@ function ReportPublisher() {
   ];
   return (
     <Z_Page
-      title="Opportunities + publisher view"
+      title="AI Source Opportunities"
       subtitle="Gardening Supplies · Which publishers cite these products, and whether they have joined. Example data: publisher names, article counts and Joined / Not Joined status are fictional."
       sectionLabel="AI Search Visibility"
       customFilters={filters}
@@ -1339,6 +1339,12 @@ function ReportPublisher() {
 
 // ---------- registry used by the router ----------
 const __insReports = {
+  "retailer-intelligence": ReportV1,
+  "retailer-opportunities": ReportV2,
+  "category-comparison": ReportV3,
+  "brand-index": ReportV4,
+  "ai-source-opportunities": ReportPublisher,
+  // earlier slugs, so old links still open the right report
   "retailer-intelligence-v1": ReportV1,
   "retailer-intelligence-v2": ReportV2,
   "retailer-intelligence-v3": ReportV3,
@@ -1350,11 +1356,10 @@ const __insNav = [
     label: "AI Search Visibility",
     defaultExpanded: true,
     secondary: [
-      { navKey: "ins-retailer-intelligence-v1", label: "V1 · Full stacked report", path: "/insights/ai-search-visibility/retailer-intelligence-v1" },
-      { navKey: "ins-retailer-intelligence-v2", label: "V2 · Opportunity-led", path: "/insights/ai-search-visibility/retailer-intelligence-v2" },
-      { navKey: "ins-retailer-intelligence-v3", label: "V3 · Category comparison", path: "/insights/ai-search-visibility/retailer-intelligence-v3" },
-      { navKey: "ins-retailer-intelligence-v4", label: "V4 · Detailed report", path: "/insights/ai-search-visibility/retailer-intelligence-v4" },
-      { navKey: "ins-opportunities-publisher-view", label: "Opportunities + publisher view", path: "/insights/ai-search-visibility/opportunities-publisher-view" },
+      { navKey: "ins-retailer-intelligence", label: "Retailer Intelligence", path: "/insights/ai-search-visibility/retailer-intelligence" },
+      { navKey: "ins-brand-index", label: "Brand Index", path: "/insights/ai-search-visibility/brand-index" },
+      { navKey: "ins-retailer-opportunities", label: "Retailer Opportunities", path: "/insights/ai-search-visibility/retailer-opportunities" },
+      { navKey: "ins-ai-source-opportunities", label: "AI Source Opportunities", path: "/insights/ai-search-visibility/ai-source-opportunities" },
     ],
   },
 ];
