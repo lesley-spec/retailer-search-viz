@@ -1,0 +1,53 @@
+
+  <!DOCTYPE html>
+  <html lang="en">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <!-- Bust stale GH Pages / CDN HTML so deploys pick up new hashed assets -->
+      <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+      <meta http-equiv="Pragma" content="no-cache" />
+      <meta name="ai-inplatform-deploy" content="2026-10-20-reward-productivity-v9" />
+      <title>Brand UI - Impact.com</title>
+      <style>html, body { height: 100%; margin: 0; } #root { height: 100%; }</style>
+      <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+      <script>
+        // HashRouter-safe Figma capture: if figmacapture is in the hash query, fire after SPA paint.
+        (function () {
+          function paramsFromHash() {
+            var h = location.hash || "";
+            var q = h.indexOf("?");
+            if (q >= 0) return new URLSearchParams(h.slice(q + 1));
+            if (h.indexOf("figmacapture=") === 1) return new URLSearchParams(h.slice(1));
+            return new URLSearchParams();
+          }
+          var p = paramsFromHash();
+          var captureId = p.get("figmacapture");
+          var endpoint = p.get("figmaendpoint");
+          if (!captureId || !endpoint) return;
+          var delay = parseInt(p.get("figmadelay") || "2500", 10);
+          var tries = 0;
+          function fire() {
+            tries += 1;
+            if (window.figma && typeof window.figma.captureForDesign === "function") {
+              window.figma.captureForDesign({
+                captureId: captureId,
+                endpoint: endpoint,
+                selector: "body",
+              });
+              return;
+            }
+            if (tries < 40) setTimeout(fire, 500);
+          }
+          setTimeout(fire, delay);
+        })();
+      </script>
+      <script type="module" crossorigin src="/retailer-search-viz/assets/index-CvO_v4F_.js"></script>
+      <link rel="stylesheet" crossorigin href="/retailer-search-viz/assets/index-DGjg-j5Y.css">
+    </head>
+
+    <body>
+      <div id="root"></div>
+    </body>
+  </html>
+  

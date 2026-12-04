@@ -1,5 +1,7 @@
 name: Deploy site to GitHub Pages
 
+# Publishes the prebuilt site in /site (copy of the ai-inplatform Brand UI build,
+# base path /retailer-search-viz/). Add new report pages inside /site.
 on:
   push:
     branches: [main]
@@ -15,53 +17,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci || npm install
-
-      - name: Build Brand app
-        run: npm run build
-
-      - name: Build Partner app into dist/partner
-        run: |
-          cd partner
-          npm ci || npm install
-          VITE_BASE=/retailer-search-viz/partner/ npm run build
-          mkdir -p ../dist/partner
-          cp -R dist/. ../dist/partner/
-          # Keep client routes working if someone hits a nested path under /partner/
-          cp ../dist/partner/index.html ../dist/partner/404.html
-
-      - name: Add SPA 404 fallback
-        run: cp dist/index.html dist/404.html
-
-      - name: Publish standalone wireframes
-        run: |
-          # Static HTML prototypes live at the repo root and are reachable
-          # at e.g. /affiliate-creator-manager-wireframe.html on Pages.
-          cp affiliate-creator-manager-wireframe.html dist/ || true
-          cp affiliate-creator-manager-personas.html dist/ || true
-          cp affiliate-creator-manager-prd.md dist/ || true
-          cp dashboard2.html dist/ || true
-          cp nextGenDash.html dist/ || true
-          cp persona-nav-prototypes.html dist/ || true
-          cp personas.html dist/ || true
-          # Shared static assets the wireframes reference (logo, etc.).
-          # Vite's build also writes to dist/assets/ with hashed filenames,
-          # so this merge is collision-free.
-          mkdir -p dist/assets
-          cp -R assets/. dist/assets/ || true
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -69,15 +32,8 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
