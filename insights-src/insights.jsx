@@ -48,11 +48,7 @@ const MODELS = {
   Copilot: { f: 0.3, amp: 0.55 },
 };
 const opts = (arr) => arr.map((v) => ({ value: v, label: v }));
-const rangeOpts = (rolling) =>
-  [7, 30, 90].map((n) => ({
-    value: String(n),
-    label: rolling ? "Rolling " + n + " days to Oct 01, 2026" : "Last " + n + " days",
-  }));
+const rangeOpts = () => [7, 30, 90].map((n) => ({ value: String(n), label: "Last " + n + " Days" }));
 
 function useFilters(init) {
   const [f, setF] = useState(init);
