@@ -739,7 +739,7 @@ function ReportV1() {
   const fs = useFilters({ range: "30", country: "United States", cat: "Childrens-Toys", model: "ChatGPT" });
   const g = buildCategory(fs.f.cat, fs.f);
   return (
-    <Z_Page title="Retailer Intelligence" subtitle={g.label + " · Every section in one long page"} sectionLabel="AI Search Visibility" customFilters={<CategoryFilters fs={fs} />}>
+    <Z_Page title="Retailer Intelligence - Full" subtitle={g.label + " · Every section in one long page"} sectionLabel="AI Search Visibility" customFilters={<CategoryFilters fs={fs} />}>
       <RetailerKpis g={g} />
       <TrendCard g={g} f={fs.f} />
       <Cols>
@@ -918,7 +918,7 @@ function ReportV4() {
   const fs = useFilters({ range: "30", country: "United States", cat: "Childrens-Toys", model: "ChatGPT" });
   const g = buildCategory(fs.f.cat, fs.f);
   return (
-    <Z_Page title="Brand Index" subtitle={g.label + " · Full detail for analysts"} sectionLabel="AI Search Visibility" customFilters={<CategoryFilters fs={fs} rolling />}>
+    <Z_Page title="Retailer Intelligence" subtitle={g.label + " · Full detail for analysts"} sectionLabel="AI Search Visibility" customFilters={<CategoryFilters fs={fs} rolling />}>
       <RetailerKpis g={g} />
       <TrendCard g={g} f={fs.f} />
       <Cols>
@@ -1339,12 +1339,13 @@ function ReportPublisher() {
 
 // ---------- registry used by the router ----------
 const __insReports = {
-  "retailer-intelligence": ReportV1,
+  "retailer-intelligence-full": ReportV1,
+  "retailer-intelligence": ReportV4,
   "retailer-opportunities": ReportV2,
-  "category-comparison": ReportV3,
-  "brand-index": ReportV4,
   "ai-source-opportunities": ReportPublisher,
   // earlier slugs, so old links still open the right report
+  "category-comparison": ReportV3,
+  "brand-index": ReportV4,
   "retailer-intelligence-v1": ReportV1,
   "retailer-intelligence-v2": ReportV2,
   "retailer-intelligence-v3": ReportV3,
@@ -1356,8 +1357,8 @@ const __insNav = [
     label: "AI Search Visibility",
     defaultExpanded: true,
     secondary: [
+      { navKey: "ins-retailer-intelligence-full", label: "Retailer Intelligence - Full", path: "/insights/ai-search-visibility/retailer-intelligence-full" },
       { navKey: "ins-retailer-intelligence", label: "Retailer Intelligence", path: "/insights/ai-search-visibility/retailer-intelligence" },
-      { navKey: "ins-brand-index", label: "Brand Index", path: "/insights/ai-search-visibility/brand-index" },
       { navKey: "ins-retailer-opportunities", label: "Retailer Opportunities", path: "/insights/ai-search-visibility/retailer-opportunities" },
       { navKey: "ins-ai-source-opportunities", label: "AI Source Opportunities", path: "/insights/ai-search-visibility/ai-source-opportunities" },
     ],
